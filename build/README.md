@@ -1,77 +1,80 @@
 # Build — CyberDistro ISO
 
-Questo albero è una configurazione **`live-build`** (Debian Live) completa. Non
-contiene una ISO: la ISO si **genera** su un host Debian.
+This tree is a complete **`live-build`** (Debian Live) configuration. It does
+not contain an ISO: the ISO is **generated** on a Debian host.
 
-## Requisiti dell'host di build
+## Build host requirements
 
-- **SO:** Debian 12/13 amd64 (o container Debian `--privileged`).
-- **Pacchetti:** `live-build debootstrap xorriso squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin python3-pip wget gnupg`
-- **Privilegi:** root (live-build usa chroot e mount).
-- **Rete:** accesso a `deb.debian.org`, `http.kali.org`, `dist.torproject.org`.
-- **Risorse:** ~25 GB di disco liberi, ~2 GB RAM, e tempo (prima build: decine di minuti).
+- **OS:** Debian 12/13 amd64 (or a `--privileged` Debian container).
+- **Packages:** `live-build debootstrap xorriso squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin python3-pip wget gnupg`
+- **Privileges:** root (live-build uses chroot and mount).
+- **Network:** access to `deb.debian.org`, `http.kali.org`, `dist.torproject.org`.
+- **Resources:** ~25 GB of free disk space, ~2 GB of RAM, and time (first build: tens of minutes).
 
-> ⚠️ **Perché non si builda nell'ambiente di sviluppo CI/sandbox:** la sandbox di
-> sviluppo non ha accesso ai mirror Debian/Kali né ai privilegi di chroot/mount.
-> La configurazione è reale e riproducibile; va eseguita su un host adeguato.
+> ⚠️ **Why the build doesn't run in the CI/sandbox development environment:** the
+> development sandbox has no access to the Debian/Kali mirrors nor chroot/mount
+> privileges. The configuration is real and reproducible; it must be run on a
+> suitable host.
 
-## Comando
+## Command
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y live-build debootstrap xorriso squashfs-tools \
     mtools dosfstools grub-pc-bin grub-efi-amd64-bin python3-pip wget gnupg
 cd build
-sudo ./build.sh            # oppure: sudo ./build.sh --clean
+sudo CYBERDISTRO_EDITION_LANG=en ./build.sh   # English edition
+sudo ./build.sh                                # default (Italian edition); add --clean for a clean build
 ```
 
-Output: `../iso/CyberDistro-PC-x86_64.iso` + `.sha256`.
+Output: `../iso/CyberDistro-PC-x86_64-en.iso` (English edition) or
+`../iso/CyberDistro-PC-x86_64.iso` (default), each with its `.sha256`.
 
-## Creare la chiavetta USB avviabile
+## Create the bootable USB stick
 
-L'immagine è **isohybrid** (avvia da USB in UEFI e BIOS).
+The image is **isohybrid** (boots from USB in both UEFI and BIOS mode).
 
-**Linux/macOS (`dd`)** — ⚠️ `of=` cancella l'intero dispositivo: verifica il nome!
+**Linux/macOS (`dd`)** — ⚠️ `of=` erases the entire device: double-check the name!
 ```bash
-lsblk                                  # individua la chiavetta, es. /dev/sdX
-sudo dd if=iso/CyberDistro-PC-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+lsblk                                  # find the USB stick, e.g. /dev/sdX
+sudo dd if=iso/CyberDistro-PC-x86_64-en.iso of=/dev/sdX bs=4M status=progress oflag=sync
 sync
 ```
-**Multipiattaforma (consigliato ai principianti):** usa **balenaEtcher** o
-**Rufus** (Windows), modalità "DD image".
+**Cross-platform (recommended for beginners):** use **balenaEtcher** or
+**Rufus** (Windows), in "DD image" mode.
 
-## Persistenza cifrata
+## Encrypted persistence
 
-Dopo aver scritto la ISO, aggiungi una partizione di persistenza LUKS2 con lo
-script dedicato (non distruttivo per la partizione live):
+After writing the ISO, add a LUKS2 persistence partition with the dedicated
+script (non-destructive for the live partition):
 ```bash
-sudo ../security-center/../privacy/../scripts  # vedi privacy/persistence/README
-sudo ./make-persistence.sh /dev/sdX            # vedi privacy/persistence/
+sudo ../security-center/../privacy/../scripts  # see privacy/persistence/README
+sudo ./make-persistence.sh /dev/sdX            # see privacy/persistence/
 ```
-(istruzioni dettagliate: `privacy/persistence/README.md`)
+(detailed instructions: `privacy/persistence/README.md`)
 
-## Verifica dell'integrità
+## Integrity check
 
 ```bash
 cd iso
-sha256sum -c CyberDistro-PC-x86_64.iso.sha256
+sha256sum -c CyberDistro-PC-x86_64-en.iso.sha256
 ```
-Confronta l'hash anche con quello pubblicato in `release/` (quando firmato).
+Also compare the hash with the one published in `release/` (once signed).
 
-## Build automatica (CI/CD)
+## Automated build (CI/CD)
 
-La ISO può essere costruita anche su **GitHub Actions** senza un host locale:
-workflow `.github/workflows/build-iso.yml` (dispatch manuale o su tag `v*`), che
-esegue `build.sh` in un container Debian trixie privilegiato. La CI veloce
-(`ci.yml`) esegue i test a ogni push/PR. Dettagli, opzioni e limiti in
+The ISO can also be built on **GitHub Actions** without a local host: the
+`.github/workflows/build-iso.yml` workflow (manual dispatch or on `v*` tags)
+runs `build.sh` in a privileged Debian trixie container. The fast CI
+(`ci.yml`) runs the tests on every push/PR. Details, options and limits in
 `.github/workflows/README.md`.
 
 ## Troubleshooting
 
-| Sintomo | Causa probabile | Rimedio |
+| Symptom | Likely cause | Fix |
 |---|---|---|
-| `lb: command not found` | live-build non installato | `apt-get install live-build` |
-| Download fallisce a metà | mirror/rete | riprova; imposta un mirror vicino in `auto/config` |
-| ISO non boota in UEFI | Secure Boot attivo | disattiva Secure Boot (alpha non firmata) |
-| Boot lento da USB 2.0 | banda USB | usa USB 3.x; attiva `toram` |
-| Chiave Kali non valida | keyring assente | il hook 0100 reinstalla/verifica la chiave |
+| `lb: command not found` | live-build not installed | `apt-get install live-build` |
+| Download fails halfway | mirror/network | retry; set a nearby mirror in `auto/config` |
+| ISO doesn't boot in UEFI | Secure Boot enabled | disable Secure Boot (unsigned alpha) |
+| Slow boot from USB 2.0 | USB bandwidth | use USB 3.x; enable `toram` |
+| Invalid Kali key | keyring missing | hook 0100 reinstalls/verifies the key |

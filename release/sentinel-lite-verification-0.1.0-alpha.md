@@ -1,46 +1,45 @@
+## What's added compared to Sentinel Kiosk 0.1.1
 
-## Cosa c'è in più rispetto a Sentinel Kiosk 0.1.1
+The same system as Kiosk 0.1.1 (engines, rules, model, Security Center), plus:
 
-Stesso sistema della Kiosk 0.1.1 (motori, regole, modello, Security Center), più:
+- **LXQt** desktop on Xorg with the **xfwm4** window manager, automatic login (greetd + `startx`);
+- bottom bar with menu, quick launch (Security Center, file manager, terminal, Firefox),
+  open windows, network connections (nm-tray), USB sticks, clock;
+- **PCManFM-Qt** (files), **QTerminal** (terminal), **FeatherPad** (text), **Firefox ESR** in Italian;
+- Italian keyboard in X too (`/etc/X11/xorg.conf.d/00-keyboard.conf`);
+- the Security Center opens at boot as a normal window (not full screen) and can be reopened
+  from the shield icon in the bar;
+- the Security Center's Wi‑Fi window was redone: normal size, buttons in Italian
+  ("Connetti" = Connect, "Annulla" = Cancel), password field only for protected networks, no emoji.
 
-- desktop **LXQt** su Xorg con gestore finestre **xfwm4**, accesso automatico (greetd + `startx`);
-- barra in basso con menu, avvio rapido (Security Center, file manager, terminale, Firefox),
-  finestre aperte, connessioni di rete (nm-tray), chiavette USB, orologio;
-- **PCManFM-Qt** (file), **QTerminal** (terminale), **FeatherPad** (testo), **Firefox ESR** in italiano;
-- tastiera italiana anche in X (`/etc/X11/xorg.conf.d/00-keyboard.conf`);
-- il Security Center si apre all'avvio come finestra normale (non a schermo intero) e si riapre
-  dall'icona con lo scudo nella barra;
-- finestra Wi‑Fi del Security Center rifatta: dimensioni normali, pulsanti in italiano
-  ("Connetti", "Annulla"), campo password solo per le reti protette, nessun simbolo emoji.
+Space: +135 MB of `.deb` packages (of which ~70 MB is Firefox), ISO of about 2,056 MB,
+~91 MB below GitHub's 2 GiB per-file limit.
 
-Spazio: +135 MB di pacchetti `.deb` (di cui ~70 MB Firefox), ISO di circa 2 056 MB,
-~91 MB sotto il limite GitHub di 2 GiB per file.
+## Verification (7 November 2026)
 
-## Verifica (7 novembre 2026)
+ISO booted **as a USB stick** (`usb-storage` in QEMU, 4 GB of RAM, 2 cores):
 
-ISO avviata **come chiavetta USB** (`usb-storage` in QEMU, 4 GB di RAM, 2 core):
-
-| Modalità | Risultato |
+| Mode | Result |
 | --- | --- |
-| UEFI con Secure Boot (chiavi Microsoft) | ✅ menu GRUB, desktop LXQt, Security Center con stato VERDE |
-| UEFI senza Secure Boot | ✅ come sopra |
-| BIOS legacy | ✅ come sopra |
+| UEFI with Secure Boot (Microsoft keys) | ✅ GRUB menu, LXQt desktop, Security Center with GREEN status |
+| UEFI without Secure Boot | ✅ same as above |
+| Legacy BIOS | ✅ same as above |
 
-- Servizi `sentinel-engines`, `sentinel-sensor`, `sentinel-core` attivi; stato VERDE a riposo.
-- Menu Start (Alt+F1) e lanciatore (Alt+F2) funzionanti e in italiano; Firefox, file manager e
-  terminale si aprono.
-- RAM usata con Security Center, Firefox e terminale aperti: ~1,46 GB su 4 GB.
-- Difetti trovati e corretti durante le prove: schermo nero (live-config avviava una seconda
-  sessione grafica su tty1, in conflitto con quella di greetd); icona del menu Start vuota
-  (mancava il plugin SVG di Qt).
+- `sentinel-engines`, `sentinel-sensor`, `sentinel-core` services running; GREEN status at rest.
+- Start menu (Alt+F1) and launcher (Alt+F2) working and in Italian; Firefox, the file manager and
+  the terminal open.
+- RAM used with the Security Center, Firefox and a terminal open: ~1.46 GB out of 4 GB.
+- Defects found and fixed during testing: black screen (live-config started a second graphical
+  session on tty1, conflicting with greetd's); empty Start menu icon (Qt's SVG plugin was
+  missing).
 
-ISO pubblicata (costruita da GitHub Actions, 2 056 024 064 byte): scaricata dalla release,
-SHA-256 verificato, avviata come chiavetta USB in UEFI con Secure Boot fino al desktop LXQt con
-il Security Center e stato VERDE.
+Published ISO (built by GitHub Actions, 2,056,024,064 bytes): downloaded from the release,
+SHA-256 verified, booted as a USB stick in UEFI with Secure Boot to the LXQt desktop with the
+Security Center and GREEN status.
 
-## Non ancora verificato
-- Hardware reale e chiavetta fisica (solo macchine virtuali). La Kiosk 0.1.1 è stata avviata con
-  successo su un portatile Dell, con Wi‑Fi funzionante.
-- Navigazione con Firefox: si apre e mostra le pagine interne; le pagine web non sono state
-  provate perché la rete della macchina virtuale di prova passa da un proxy che intercetta HTTPS.
-- Schede grafiche NVIDIA recenti: Xorg usa il driver generico `modesetting` (nessun driver proprietario).
+## Not yet verified
+- Real hardware and a physical USB stick (virtual machines only). Kiosk 0.1.1 booted
+  successfully on a Dell laptop, with working Wi‑Fi.
+- Browsing with Firefox: it opens and shows its internal pages; web pages were not tested
+  because the test VM's network goes through a proxy that intercepts HTTPS.
+- Recent NVIDIA graphics cards: Xorg uses the generic `modesetting` driver (no proprietary driver).

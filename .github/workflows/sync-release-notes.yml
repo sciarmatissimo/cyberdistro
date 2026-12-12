@@ -1,9 +1,9 @@
 name: Sync release notes
 
-# Rigenera le note di una Release esistente a partire dagli asset REALMENTE
-# caricati (file .sha256 + dimensione dall'API), senza ricostruire la ISO.
-# Serve quando gli asset sono stati sostituiti (--clobber) e le note riportano
-# ancora hash/dimensione di una build precedente.
+# Regenerates the notes of an existing Release from the assets ACTUALLY
+# uploaded (.sha256 file + size from the API), without rebuilding the ISO.
+# Useful when the assets were replaced (--clobber) and the notes still show
+# the hash/size of a previous build.
 #
 # Uso: Actions → "Sync release notes" → Run workflow → tag (es. v0.1.0-alpha)
 
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag della release da aggiornare"
+        description: "Tag of the release to update"
         type: string
         required: true
         default: "v0.1.0-alpha"
@@ -27,7 +27,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Rigenera le note dagli asset pubblicati
+      - name: Regenerate the notes from the published assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag }}
@@ -37,17 +37,17 @@ jobs:
           ISO_NAME="CyberDistro-PC-x86_64.iso"
           VER="$(cat VERSION)"
 
-          # Dimensione e stato dell'asset ISO dall'API (nessun download da 2 GB)
+          # Size and state of the ISO asset from the API (no 2 GB download)
           SIZE="$(gh api "repos/$REPO/releases/tags/$TAG" \
                   --jq ".assets[] | select(.name==\"$ISO_NAME\") | .size")"
-          [ -n "$SIZE" ] || { echo "::error::asset $ISO_NAME non trovato nella release $TAG"; exit 1; }
+          [ -n "$SIZE" ] || { echo "::error::asset $ISO_NAME not found in release $TAG"; exit 1; }
 
-          # Hash dal file .sha256 allegato (pochi byte)
+          # Hash from the attached .sha256 file (a few bytes)
           gh release download "$TAG" --pattern "$ISO_NAME.sha256" --clobber
           HASH="$(awk '{print $1}' "$ISO_NAME.sha256")"
-          [ "${#HASH}" -eq 64 ] || { echo "::error::hash non valido in $ISO_NAME.sha256"; exit 1; }
+          [ "${#HASH}" -eq 64 ] || { echo "::error::invalid hash in $ISO_NAME.sha256"; exit 1; }
 
-          # Run che ha prodotto l'asset (data di aggiornamento dell'asset)
+          # Run that produced the asset (asset update date)
           UPDATED="$(gh api "repos/$REPO/releases/tags/$TAG" \
                      --jq ".assets[] | select(.name==\"$ISO_NAME\") | .updated_at")"
 
@@ -56,30 +56,30 @@ jobs:
 
           **File:** \`${ISO_NAME}\` (PC Edition, x86-64, live USB, UEFI + BIOS)
           **SHA-256:** \`${HASH}\`
-          **Dimensione:** ${SIZE} byte
-          **Asset aggiornato:** ${UPDATED}
+          **Size:** ${SIZE} bytes
+          **Asset updated:** ${UPDATED}
 
-          ## Verifica integrità
-          Scarica la ISO e il file \`.sha256\` nella stessa cartella, poi:
+          ## Integrity check
+          Download the ISO and the \`.sha256\` file into the same folder, then:
           \`\`\`bash
           sha256sum -c ${ISO_NAME}.sha256
-          # atteso: ${ISO_NAME}: OK
+          # expected: ${ISO_NAME}: OK
           \`\`\`
-          L'hash deve coincidere con quello riportato qui sopra. Se non coincide,
-          il download è incompleto o corrotto: riscaricalo.
+          The hash must match the one shown above. If it doesn't, the download is
+          incomplete or corrupted: download it again.
 
-          ## Avvio
-          Scrivi la ISO su una chiavetta USB (≥ 16 GB) con balenaEtcher o \`dd\`,
-          avvia dal menu di boot del PC e **disattiva Secure Boot** (immagine non
-          firmata in alpha). Istruzioni: \`docs/beginner/guida-principianti.md\`.
+          ## Booting
+          Write the ISO to a USB stick (≥ 16 GB) with balenaEtcher or \`dd\`,
+          boot from the PC's boot menu and **disable Secure Boot** (the image is
+          not signed during the alpha). Instructions: \`docs/beginner/beginner-guide.md\`.
 
-          ## Stato
-          Release **ALPHA**. Vedi \`docs/architecture/03-status.md\` per funzionalità
-          verificate, non verificate e limitazioni note. Solo PC Edition x86-64:
-          le immagini Mac Intel / Apple Silicon non sono ancora pubblicate.
+          ## Status
+          **ALPHA** release. See \`docs/architecture/03-status.md\` for verified and
+          unverified features and known limitations. PC Edition x86-64 only:
+          the Intel Mac / Apple Silicon images have not been published yet.
 
-          _Note sincronizzate automaticamente con gli asset pubblicati._
+          _Notes synced automatically with the published assets._
           EOF
 
           gh release edit "$TAG" --notes-file NOTES.md
-          echo "Note aggiornate per $TAG: sha256=$HASH size=$SIZE"
+          echo "Notes updated for $TAG: sha256=$HASH size=$SIZE"

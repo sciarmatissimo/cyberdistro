@@ -1,55 +1,56 @@
-# 02 — Roadmap per fasi verificabili
+# 02 — Roadmap in verifiable phases
 
-Ogni fase ha criteri di accettazione. Una funzionalità è "fatta" solo se supera
-i suoi test e non è un mockup.
+Each phase has acceptance criteria. A feature is "done" only if it passes its
+tests and is not a mockup.
 
-## Fase 1 — Ricerca e architettura ✅
-- [x] Analisi base (Debian + Kali pinning); alternative valutate (Tails, Parrot, Qubes)
-- [x] Requisiti funzionali/non funzionali, rischi, criteri di accettazione
-- [x] Struttura del progetto definita
+## Phase 1 — Research and architecture ✅
+- [x] Base analysis (Debian + Kali pinning); alternatives evaluated (Tails, Parrot, Qubes)
+- [x] Functional/non-functional requirements, risks, acceptance criteria
+- [x] Project structure defined
 
-## Fase 2 — Prototipo avviabile 🟡
-- [x] Configurazione `live-build` completa (package-lists, hooks, GRUB UEFI+BIOS)
-- [x] `build.sh` riproducibile con requisiti documentati
-- [ ] ISO generata su host Debian  ← **richiede host con rete ai mirror + privilegi**
-- [ ] Boot verificato in VM (QEMU/VirtualBox) e su hardware fisico
-- [ ] Desktop KDE avvia con tema applicato
+## Phase 2 — Bootable prototype 🟡
+- [x] Complete `live-build` configuration (package lists, hooks, GRUB UEFI+BIOS)
+- [x] Reproducible `build.sh` with documented requirements
+- [ ] ISO generated on a Debian host  ← **requires a host with network access to the mirrors + privileges**
+- [ ] Boot verified in a VM (QEMU/VirtualBox) and on physical hardware
+- [ ] KDE desktop starts with the theme applied
 
-## Fase 3 — Security Center 🟡
-- [x] Core headless: catalogo, rilevamento capacità, gating, esecuzione, parsing
-- [x] Modalità Beginner/Professional/Expert (modello)
-- [x] Wrapper reali: inventario rete (nmap), hashing forense, stato privacy
-- [x] Test unitari del core (eseguiti, vedi `tests/results/`)
-- [ ] GUI PySide6 completa (presente scheletro navigabile)
-- [ ] Documentazione contestuale in-app completa
+## Phase 3 — Security Center 🟡
+- [x] Headless core: catalog, capability detection, gating, execution, parsing
+- [x] Beginner/Professional/Expert modes (model)
+- [x] Real wrappers: network inventory (nmap), forensic hashing, privacy status
+- [x] Core unit tests (run, see `tests/results/`)
+- [ ] Complete PySide6 GUI (a navigable skeleton is present)
+- [ ] Complete contextual in-app documentation
 
-## Fase 4 — Privacy 🟡
-- [x] Ruleset kill-switch nftables fail-closed + script verifica
-- [x] Script test DNS-leak / percorso Tor (logica reale)
-- [ ] Integrazione Tor Browser nella ISO + test end-to-end su sistema live
-- [ ] Verifica comportamento a caduta connessione su hardware reale
+## Phase 4 — Privacy 🟡
+- [x] Fail-closed nftables kill-switch ruleset + verification script
+- [x] DNS-leak / Tor path test scripts (real logic)
+- [ ] Tor Browser integration in the ISO + end-to-end test on the live system
+- [ ] Verify behavior on connection loss on real hardware
 
-## Fase 5 — Persistenza cifrata 🟡
-- [x] Script setup LUKS2 non distruttivo + unlock (reali)
-- [ ] Test end-to-end su chiavetta reale (crea/sblocca/recupera/riavvii ripetuti)
-- [ ] Documentazione backup/recupero passphrase verificata sul campo
+## Phase 5 — Encrypted persistence 🟡
+- [x] Non-destructive LUKS2 setup + unlock scripts (real)
+- [ ] End-to-end test on a real USB stick (create/unlock/recover/repeated reboots)
+- [ ] Passphrase backup/recovery documentation verified in the field
 
-## Fase 6 — Strumenti professionali 🟡
-- [x] Categorie prioritarie modellate nel catalogo
-- [x] Wrapper grafici reali (non fittizi) per le operazioni sicure prioritarie
-- [ ] Reporting PDF/HTML/JSON completo (JSON presente; PDF/HTML in roadmap)
-- [ ] Verifica "ogni pulsante fa davvero l'azione" su sistema live
+## Phase 6 — Professional tools 🟡
+- [x] Priority categories modeled in the catalog
+- [x] Real (not fake) graphical wrappers for the priority safe operations
+- [ ] Complete PDF/HTML/JSON reporting (JSON available; PDF/HTML on the roadmap)
+- [ ] Verify that "every button really performs its action" on the live system
 
-## Fase 7 — Test e rilascio 🟡
-- [x] Suite test eseguibile localmente + risultati
-- [x] Tooling SHA-256 / manifest / note di rilascio
-- [x] Generatore SBOM (CycloneDX) + inventario licenze
-- [x] Pipeline CI/CD (GitHub Actions): test a ogni push + build ISO on-demand/tag
-- [ ] Test boot USB su hardware reale
-- [ ] Scansione dipendenze in CI su ISO reale
-- [ ] Firma ISO e pubblicazione
+## Phase 7 — Testing and release 🟡
+- [x] Test suite runnable locally + results
+- [x] SHA-256 / manifest / release-notes tooling
+- [x] SBOM generator (CycloneDX) + license inventory
+- [x] CI/CD pipeline (GitHub Actions): tests on every push + on-demand/tag ISO build
+- [ ] USB boot test on real hardware
+- [ ] Dependency scanning in CI on the real ISO
+- [ ] ISO signing and publication
 
-## Definizione di completamento (prima release pubblica)
-Vedi `docs/architecture/03-status.md` per lo stato puntuale di ciascun criterio
-del capitolato §18. **Non** si dichiara una release pubblica finché la ISO non
-boota realmente sulle configurazioni di riferimento dichiarate.
+## Definition of done (first public release)
+See `docs/architecture/03-status.md` for the detailed status of each criterion
+in section 18 of the project specification. A public release will **not** be
+declared until the ISO actually boots on the declared reference
+configurations.

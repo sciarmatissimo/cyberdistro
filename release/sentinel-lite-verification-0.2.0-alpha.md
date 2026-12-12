@@ -1,55 +1,56 @@
+## What changes compared to Lite 0.1.0
 
-## Cosa cambia rispetto alla Lite 0.1.0
+This version comes from a real-world test on a Dell laptop: when using **"Examine this device
+(Nmap)"** («Esamina questo dispositivo (Nmap)»), the Security Center reported *"Someone is probing
+the ports"*, *"suspicious traffic"* between the router and the PC (an informational DNS signature)
+and many *"New device"* events, and proposed blocking the router.
 
-Nasce da una prova reale su un portatile Dell: usando «Esamina questo dispositivo (Nmap)» il
-Security Center segnalava *"Qualcuno sta esplorando le porte"*, un *"traffico sospetto"* tra il router
-e il PC (una firma DNS informativa) e molti *"Nuovo dispositivo"*, e proponeva di bloccare il router.
+- **Your own scans are no longer attacks.** Examinations started from the Security Center are
+  recorded; the traffic they generate towards their target becomes **"Scan started by you"**
+  (informational). If instead this PC is scanning without you having asked for it from Sentinel,
+  **"This PC is examining the network, but you didn't ask for it from Sentinel"** appears (yellow
+  status): it may be an unwanted program. An attack from another device at the same moment is
+  still an alert.
+- **Sentinel knows who's who**: the cards say "the router (…)" and "this PC (…)", the advice adapts,
+  and the **"Block"** button is disabled for the router, for this PC and for informational events.
+- **Informational** Suricata signatures (*Not Suspicious Traffic* etc.) are recorded, no longer
+  alerts.
+- **Devices found by your scan** are labeled as such and grouped in one row.
+- **Examination explained port by port**: what the service is, high/medium/low risk, what to do
+  (Telnet, FTP, RDP, VNC, SMB, RTSP cameras, databases…). The result stays in the device's card.
+  The examination uses `-Pn`, so devices that ignore ping don't show up as "off".
+- **A more useful assistant**:
+  - instant answers about an address ("who is 192.168.1.20?"), about counts by type and about the
+    examinations performed;
+  - an ordered **action plan** ("What should I do now?", "should I be worried?", "how do I protect
+    the network?"): alerts, risky ports, new or unexamined devices, good practices for the router;
+  - for free-form questions the AI model receives the full network picture (roles, devices,
+    alerts, examinations and port risks), with stricter rules, and if an answer is discarded you
+    can see why.
+- **Fixed**: the database was readable but not writable by the Security Center, so **"Mark as
+  handled"** and the history of actions (blocks) were not saved.
 
-- **Le tue scansioni non sono più attacchi.** Gli esami avviati dal Security Center vengono
-  registrati; il traffico che producono verso il loro bersaglio diventa **«Scansione avviata da te»**
-  (informativa). Se invece è questo PC a scansionare senza che tu l'abbia chiesto da Sentinel,
-  compare **«Questo PC sta esaminando la rete, ma non l'hai chiesto da Sentinel»** (stato giallo):
-  può essere un programma indesiderato. Un attacco di un altro dispositivo nello stesso momento resta
-  un allarme.
-- **Sentinel sa chi è chi**: le schede dicono «il router (…)» e «questo PC (…)», i consigli si
-  adattano e il pulsante «Blocca» è disattivato per il router, per questo PC e per gli eventi
-  informativi.
-- **Firme informative** di Suricata (*Not Suspicious Traffic* ecc.) registrate, non più allarmi.
-- **Dispositivi trovati dalla tua scansione** indicati come tali e raggruppati in una riga.
-- **Esame spiegato porta per porta**: cos'è il servizio, rischio alto/medio/basso, cosa fare
-  (Telnet, FTP, RDP, VNC, SMB, telecamere RTSP, database…). Il risultato resta nella scheda del
-  dispositivo. L'esame usa `-Pn`, così i dispositivi che ignorano il ping non risultano "spenti".
-- **Assistente più utile**:
-  - risposte immediate su un indirizzo ("chi è 192.168.1.20?"), sui conteggi per tipo e sugli esami fatti;
-  - **piano d'azione** ordinato ("Cosa devo fare adesso?", "devo preoccuparmi?", "come proteggo la
-    rete?"): allarmi, porte rischiose, dispositivi nuovi o non esaminati, buone pratiche per il router;
-  - per le domande libere il modello AI riceve il quadro completo della rete (ruoli, dispositivi,
-    allarmi, esami e rischi delle porte), con regole più strette, e se una risposta viene scartata
-    se ne vede il motivo.
-- **Corretto**: il database era leggibile ma non scrivibile dal Security Center, quindi «Segna come
-  gestito» e la cronologia delle azioni (blocchi) non venivano salvati.
+## Verification (8 November 2026)
 
-## Verifica (8 novembre 2026)
+ISO booted in QEMU as a USB stick, Italian session, real Suricata/Zeek/sensor:
 
-ISO avviata in QEMU come chiavetta USB, sessione in italiano, Suricata/Zeek/sensore reali:
-
-| Prova | Risultato |
+| Test | Result |
 | --- | --- |
-| Esame di un dispositivo come lo fa il Security Center (registrazione + `nmap -Pn -sT -F`) | ✅ un solo evento «Scansione avviata da te», stato **verde** |
-| Scansione di 300 porte dallo stesso PC, non avviata da Sentinel | ✅ «Questo PC sta esaminando la rete, ma non l'hai chiesto da Sentinel», stato **giallo** |
-| «Qualcuno sta cercando di attaccare la mia rete?» | ✅ indica la scansione non richiesta con origine «questo PC» |
-| «Cosa devo fare adesso?» | ✅ piano d'azione ordinato |
-| Database scrivibile dall'utente `analyst` | ✅ `sentinel.db` 0660 |
+| Examining a device the way the Security Center does it (recording + `nmap -Pn -sT -F`) | ✅ a single "Scan started by you" event, **green** status |
+| Scan of 300 ports from the same PC, not started by Sentinel | ✅ "This PC is examining the network, but you didn't ask for it from Sentinel", **yellow** status |
+| "Is someone trying to attack my network?" | ✅ points to the unrequested scan with origin "this PC" |
+| "What should I do now?" | ✅ ordered action plan |
+| Database writable by the `analyst` user | ✅ `sentinel.db` 0660 |
 
-Prove automatiche: 42 test (correlazione, verificatore, nuove regole, conoscenza delle porte, piano
-d'azione). Modello Qwen3.5-2B provato sul nuovo quadro della rete: risposte corrette su domande
-semplici, ma su domande complesse può attribuire male gli eventi; per questo i casi comuni hanno
-risposte deterministiche e il verificatore resta attivo. Server del modello misurato a 2,0–2,3 GB.
+Automated tests: 42 tests (correlation, verifier, new rules, port knowledge, action plan).
+The Qwen3.5-2B model was tested on the new network picture: correct answers to simple questions,
+but on complex questions it can misattribute events; this is why the common cases have
+deterministic answers and the verifier stays active. Model server measured at 2.0–2.3 GB.
 
-ISO pubblicata (GitHub Actions, 2 056 069 120 byte): scaricata dalla release, SHA-256 verificato,
-avviata come chiavetta USB in UEFI con Secure Boot fino al desktop (stato VERDE) e riprovata con le
-stesse due scansioni: stessi risultati.
+Published ISO (GitHub Actions, 2,056,069,120 bytes): downloaded from the release, SHA-256
+verified, booted as a USB stick in UEFI with Secure Boot to the desktop (GREEN status) and
+re-tested with the same two scans: same results.
 
-## Non ancora verificato
-- Hardware reale con questa versione (la Lite 0.1.0 si avvia sul Dell).
-- Una vera porta rischiosa (es. Telnet) su un dispositivo reale: la spiegazione è provata nei test.
+## Not yet verified
+- Real hardware with this version (Lite 0.1.0 boots on the Dell).
+- A genuinely risky port (e.g. Telnet) on a real device: the explanation is covered by the tests.

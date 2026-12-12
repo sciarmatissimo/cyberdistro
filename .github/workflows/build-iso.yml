@@ -188,10 +188,10 @@ jobs:
           {
             echo "# CyberDistro ${TAG}"
             echo
-            echo "PC Edition (x86-64), avvio live da USB (UEFI + BIOS), in **due lingue**."
-            echo "Scarica la ISO della tua lingua **e** il relativo file \`.sha256\`, poi verifica:"
+            echo "PC Edition (x86-64), live boot from USB (UEFI + BIOS), in **two languages**."
+            echo "Download the ISO for your language **and** its \`.sha256\` file, then verify:"
             echo '```'
-            echo "sha256sum -c <file>.iso.sha256   # atteso: ... OK"
+            echo "sha256sum -c <file>.iso.sha256   # expected: ... OK"
             echo '```'
             echo
           } > "$NOTES"
@@ -201,10 +201,10 @@ jobs:
             SUM="dist/iso/CyberDistro-PC-x86_64-${lang}.iso.sha256"
             [ -f "$ISO" ] || continue
             SIZE=$(stat -c%s "$ISO"); HASH=$(awk '{print $1}' "$SUM")
-            NAME_IT=$( [ "$lang" = it ] && echo "Italiano" || echo "Inglese" )
+            NAME_IT=$( [ "$lang" = it ] && echo "Italian" || echo "English" )
             {
               echo "## ${NAME_IT} — \`CyberDistro-PC-x86_64-${lang}.iso\`"
-              echo "- Dimensione: ${SIZE} byte"
+              echo "- Size: ${SIZE} bytes"
               echo "- SHA-256: \`${HASH}\`"
               echo
             } >> "$NOTES"
@@ -213,7 +213,7 @@ jobs:
               echo "$ISO" >> assets.txt
             else
               echo "::warning::${ISO} exceeds 2 GiB; attaching checksum only, ISO stays as workflow artifact."
-              echo ">⚠️ La ISO ${lang} supera 2 GiB: è disponibile come **artifact** del workflow \`cyberdistro-iso-${lang}\`." >> "$NOTES"
+              echo ">⚠️ The ${lang} ISO exceeds 2 GiB: it is available as the \`cyberdistro-iso-${lang}\` workflow **artifact**." >> "$NOTES"
             fi
           done
           # one SBOM (packages are identical across editions)
@@ -222,10 +222,10 @@ jobs:
             echo "cyberdistro.cdx.json" >> assets.txt
           fi
           {
-            echo "Release **ALPHA**. Novità 0.7.0: **assistente AI conversazionale 100% locale**"
-            echo "incluso nella ISO (modello Qwen3-0.6B, nessun dato esce dal PC, nessun account)"
-            echo "— si avvia da solo alla prima domanda; selezione del layout di tastiera"
-            echo "indipendente dalla lingua, con applicazione corretta su KDE Plasma."
+            echo "**ALPHA** release. New in 0.7.0: a **100% local conversational AI assistant**"
+            echo "included in the ISO (Qwen3-0.6B model, no data leaves the PC, no account)"
+            echo "— it starts by itself at the first question; keyboard layout selection"
+            echo "independent of the language, correctly applied on KDE Plasma."
           } >> "$NOTES"
           echo "Assets:"; cat assets.txt
           test -s assets.txt || { echo "::error::no assets resolved (check dist/ layout)"; find dist -maxdepth 3 -type f; exit 1; }

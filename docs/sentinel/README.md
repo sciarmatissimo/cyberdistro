@@ -1,265 +1,322 @@
 # CyberDistro Sentinel (Q3_K_M)
 
-Edizione di CyberDistro dedicata al **monitoraggio passivo della rete** a cui il PC è collegato,
-con un assistente AI che gira **in locale**. Si avvia da chiavetta USB senza installare nulla.
-È un profilo di build separato (`editions/sentinel/`): la PC Edition (`build/`) e le sue release
-non vengono toccate.
+A CyberDistro edition dedicated to **passive monitoring of the network** the PC
+is connected to, with an AI assistant that runs **locally**. It starts from a
+USB stick without installing anything. It is a separate build profile
+(`editions/sentinel/`): the PC Edition (`build/`) and its releases are not
+touched.
 
-Studi di fattibilità: [v1](https://claude.ai/artifact/QLPXQ7jdxpCWkW1VwTiFN9) ·
-[v2 — decisioni applicate qui](https://claude.ai/artifact/FzvjQ5WrDVaWmTgEbaSvHw).
+> **Language note:** the Sentinel interface is currently in Italian. In this
+> document, buttons and screen names are given in English, followed by the
+> original Italian label in parentheses (e.g. **"AI Activity"** («Attività
+> AI»)) so you can find them on screen.
 
-## Due versioni: Kiosk e Lite
+Feasibility studies: [v1](https://claude.ai/artifact/QLPXQ7jdxpCWkW1VwTiFN9) ·
+[v2 — decisions applied here](https://claude.ai/artifact/FzvjQ5WrDVaWmTgEbaSvHw).
 
-Sentinel esiste in due versioni. Il sistema di monitoraggio, l'assistente AI e il Security Center
-sono **identici**; cambia solo ciò che vedi dopo l'avvio.
+## Two versions: Kiosk and Lite
+
+Sentinel comes in two versions. The monitoring system, the AI assistant and
+the Security Center are **identical**; only what you see after booting
+changes.
 
 | | **Sentinel Kiosk** | **Sentinel Lite** |
 | --- | --- | --- |
-| All'avvio | solo il Security Center, a schermo intero | desktop LXQt con il Security Center aperto |
-| Desktop | nessuno (sessione kiosk labwc, Wayland) | LXQt su Xorg, gestore finestre xfwm4, in italiano |
-| Applicazioni in più | nessuna | file manager PCManFM-Qt, terminale QTerminal, editor FeatherPad, Firefox ESR, rete dalla barra (nm-tray) |
-| Scegli questa se… | vuoi solo sapere se la tua rete è sicura, senza distrazioni | vuoi anche navigare, salvare i report dove vuoi, usare il terminale |
+| At startup | only the Security Center, full screen | LXQt desktop with the Security Center open |
+| Desktop | none (labwc kiosk session, Wayland) | LXQt on Xorg, xfwm4 window manager, in Italian |
+| Extra applications | none | PCManFM-Qt file manager, QTerminal terminal, FeatherPad editor, Firefox ESR, network from the panel (nm-tray) |
+| Choose it if… | you only want to know whether your network is safe, with no distractions | you also want to browse, save reports wherever you like, use the terminal |
 | Release (tag) | `sentinel-v*` | `sentinel-lite-v*` |
-| File | `CyberDistro-Sentinel-Kiosk-Q3_K_M-x86_64.iso` (fino alla 0.1.1: `CyberDistro-Sentinel-Q3_K_M-x86_64.iso`) | `CyberDistro-Sentinel-Lite-Q3_K_M-x86_64.iso` |
-| Limite di dimensione | < 2 000 000 000 byte | < 2 GiB (limite GitHub per file) |
+| File | `CyberDistro-Sentinel-Kiosk-Q3_K_M-x86_64.iso` (up to 0.1.1: `CyberDistro-Sentinel-Q3_K_M-x86_64.iso`) | `CyberDistro-Sentinel-Lite-Q3_K_M-x86_64.iso` |
+| Size limit | < 2,000,000,000 bytes | < 2 GiB (GitHub per-file limit) |
 
-Build: `./build.sh --flavour kiosk` (predefinito) oppure `./build.sh --flavour lite`. La versione
-Lite è il profilo comune più la cartella `editions/sentinel/flavours/lite/` (pacchetti del desktop,
-configurazione di LXQt, accesso automatico con `startx`).
+Build: `./build.sh --flavour kiosk` (default) or `./build.sh --flavour lite`.
+The Lite version is the common profile plus the
+`editions/sentinel/flavours/lite/` folder (desktop packages, LXQt
+configuration, automatic login with `startx`).
 
-### Sentinel Lite 0.4.0-alpha — l'intera rete
+### Sentinel Lite 0.4.0-alpha — the whole network
 
-Aggiunge gli strumenti **2a/2b/2c** per vedere e controllare l'intera rete (censimento, ispezione a
-tempo, controllo Wi-Fi/DNS) e il livello di autonomia **«Protezione automatica»** (vedi
-«Vedere e controllare l'intera rete (0.4)»). La build è stata verificata in macchina virtuale, avviata
-da chiavetta USB fino al desktop, provando a mano tutti e tre gli strumenti con un attacco reale:
-censimento della /24 (richieste ARP a tutti gli indirizzi), protezione automatica che fissa il router
-al suo vero indirizzo hardware, ispezione del traffico avviata e poi fermata con la rete ripristinata
-(inoltro IP tornato a zero), e controllo Wi-Fi/DNS che segnala il DNS sano. 76 test automatici
-superati. ISO pubblicata nella release [`sentinel-lite-v0.4.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.4.0-alpha)
-(2 055 956 480 byte, SHA-256 `17777869e3ac5c8de4f4b827b3fd167de5830647ccbf79075cfdbaf0f757485d`, costruita da
-GitHub Actions): scaricata, checksum verificato, avviata con Secure Boot fino al desktop (stato VERDE,
-monitoraggio attivo) e riprovata in laboratorio sulla ISO pubblicata — censimento della /24
-(`sent=253`) e controllo Wi-Fi/DNS che mostra il risultato. Dettagli e prove:
+Adds tools **2a/2b/2c** to see and check the whole network (device inventory,
+timed inspection, Wi-Fi/DNS check) and the **"Automatic protection"**
+autonomy level (see "Seeing and checking the whole network (0.4)"). The build
+was verified in a virtual machine, booted from a USB stick to the desktop, by
+testing all three tools by hand with a real attack: inventory of the /24 (ARP
+requests to every address), automatic protection pinning the router to its
+real hardware address, traffic inspection started and then stopped with the
+network restored (IP forwarding back to zero), and the Wi-Fi/DNS check
+reporting a healthy DNS. 76 automated tests passed. ISO published in the
+[`sentinel-lite-v0.4.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.4.0-alpha)
+release (2,055,956,480 bytes, SHA-256
+`17777869e3ac5c8de4f4b827b3fd167de5830647ccbf79075cfdbaf0f757485d`, built by
+GitHub Actions): downloaded, checksum verified, booted with Secure Boot to the
+desktop (GREEN status, monitoring active) and re-tested in the lab on the
+published ISO — inventory of the /24 (`sent=253`) and the Wi-Fi/DNS check
+showing its result. Details and evidence:
 [`release/sentinel-lite-verification-0.4.0-alpha.md`](../../release/sentinel-lite-verification-0.4.0-alpha.md).
 
-| Attività AI (la mia rete) | Ispezione: consenso | Protezione automatica |
+| AI Activity (my network) | Inspection: consent | Automatic protection |
 | --- | --- | --- |
-| ![Attività AI](screenshots/lite04-attivita-ai.png) | ![Consenso](screenshots/lite04-ispezione-consenso.png) | ![Auto](screenshots/lite04-protezione-automatica.png) |
+| ![AI Activity](screenshots/lite04-attivita-ai.png) | ![Consent](screenshots/lite04-ispezione-consenso.png) | ![Auto](screenshots/lite04-protezione-automatica.png) |
 
-### Sentinel Lite 0.3.0-alpha — l'agente
+### Sentinel Lite 0.3.0-alpha — the agent
 
-Pubblicata nella release [`sentinel-lite-v0.3.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.3.0-alpha)
-(2 056 103 936 byte, SHA-256 `6965cc9cd4340fff927838199a7250c8e3ac7235ac29da147c46daca39666c88`, costruita da
-GitHub Actions): scaricata, checksum verificato, avviata con Secure Boot fino al desktop e riprovata in
-laboratorio (blocco approvato, router fissato, «Ferma l'agente» che annulla tutto).
+Published in the
+[`sentinel-lite-v0.3.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.3.0-alpha)
+release (2,056,103,936 bytes, SHA-256
+`6965cc9cd4340fff927838199a7250c8e3ac7235ac29da147c46daca39666c88`, built by
+GitHub Actions): downloaded, checksum verified, booted with Secure Boot to the
+desktop and re-tested in the lab (approved block, router pinned, "Stop the
+agent" undoing everything).
 
-Aggiunge l'**agente di protezione** e la scheda **«Attività AI»** (vedi sotto). Provata in macchina
-virtuale con attacchi reali da un altro dispositivo. Dettagli:
+Adds the **protection agent** and the **"AI Activity"** («Attività AI») tab
+(see below). Tested in a virtual machine with real attacks from another
+device. Details:
 [`release/sentinel-lite-verification-0.3.0-alpha.md`](../../release/sentinel-lite-verification-0.3.0-alpha.md).
 
-| Blocco approvato | Router fissato contro l'ARP spoofing | Agente fermato: tutto annullato |
+| Approved block | Router pinned against ARP spoofing | Agent stopped: everything undone |
 | --- | --- | --- |
-| ![Blocco](screenshots/lite03-agente-blocco.png) | ![Router](screenshots/lite03-agente-router.png) | ![Fermo](screenshots/lite03-agente-fermo.png) |
+| ![Block](screenshots/lite03-agente-blocco.png) | ![Router](screenshots/lite03-agente-router.png) | ![Stopped](screenshots/lite03-agente-fermo.png) |
 
 ### Sentinel Lite 0.2.0-alpha
 
-Pubblicata nella release [`sentinel-lite-v0.2.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.2.0-alpha)
-(2 056 069 120 byte, SHA-256 `813c83c63b99510ee4733873c2fa9e437867d2e52da931a3b8968ac09e23b948`, costruita da
-GitHub Actions): scaricata, checksum verificato, avviata con Secure Boot fino al desktop e riprovata
-con la scansione Nmap (scansione tua → verde; scansione non richiesta → giallo).
+Published in the
+[`sentinel-lite-v0.2.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.2.0-alpha)
+release (2,056,069,120 bytes, SHA-256
+`813c83c63b99510ee4733873c2fa9e437867d2e52da931a3b8968ac09e23b948`, built by
+GitHub Actions): downloaded, checksum verified, booted with Secure Boot to the
+desktop and re-tested with an Nmap scan (your own scan → green; unrequested
+scan → yellow).
 
-Distingue le scansioni avviate da te dagli attacchi, sa quali sono il router e questo PC, spiega le
-porte aperte trovate dagli esami e dà un piano d'azione. Dettagli e prove:
+It tells scans you started apart from attacks, knows which devices are the
+router and this PC, explains the open ports found by device examinations and
+gives an action plan. Details and evidence:
 [`release/sentinel-lite-verification-0.2.0-alpha.md`](../../release/sentinel-lite-verification-0.2.0-alpha.md).
 
-| Scansione avviata da te | Piano d'azione | Esame di un dispositivo |
+| Scan started by you | Action plan | Examining a device |
 | --- | --- | --- |
-| ![Scansione](screenshots/lite02-scansione-tua.png) | ![Piano](screenshots/lite02-assistente-piano.png) | ![Rete](screenshots/lite02-rete-esame.png) |
+| ![Scan](screenshots/lite02-scansione-tua.png) | ![Plan](screenshots/lite02-assistente-piano.png) | ![Network](screenshots/lite02-rete-esame.png) |
 
 ### Sentinel Lite 0.1.0-alpha
 
-ISO pubblicata nella release [`sentinel-lite-v0.1.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.1.0-alpha)
-(2 056 024 064 byte, SHA-256 `304444f243c636bc0a4d98d51b9bdece6d6fe3fc2cc0d9dd10d0b9dfbb936002`, costruita da
-GitHub Actions): scaricata, checksum verificato e avviata in QEMU con Secure Boot fino al desktop.
-La build locale (2 055 823 360 byte) è stata verificata in macchina virtuale come chiavetta USB in UEFI con Secure
-Boot, UEFI e BIOS: desktop LXQt, Security Center con stato VERDE, menu, Firefox, file manager e
-terminale funzionanti; ~1,46 GB di RAM usati con Security Center, Firefox e terminale aperti.
-Dettagli: [`release/sentinel-lite-verification-0.1.0-alpha.md`](../../release/sentinel-lite-verification-0.1.0-alpha.md).
-**Non ancora provata su hardware reale.**
+ISO published in the
+[`sentinel-lite-v0.1.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-lite-v0.1.0-alpha)
+release (2,056,024,064 bytes, SHA-256
+`304444f243c636bc0a4d98d51b9bdece6d6fe3fc2cc0d9dd10d0b9dfbb936002`, built by
+GitHub Actions): downloaded, checksum verified and booted in QEMU with Secure
+Boot to the desktop. The local build (2,055,823,360 bytes) was verified in a
+virtual machine as a USB stick in UEFI with Secure Boot, UEFI and BIOS: LXQt
+desktop, Security Center with GREEN status, menu, Firefox, file manager and
+terminal all working; ~1.46 GB of RAM used with the Security Center, Firefox
+and a terminal open. Details:
+[`release/sentinel-lite-verification-0.1.0-alpha.md`](../../release/sentinel-lite-verification-0.1.0-alpha.md).
+**Not yet tested on real hardware.**
 
-| Desktop (UEFI, Secure Boot) | Menu | Firefox e terminale |
+| Desktop (UEFI, Secure Boot) | Menu | Firefox and terminal |
 | --- | --- | --- |
-| ![Desktop](screenshots/lite-desktop-uefi-sb.png) | ![Menu](screenshots/lite-menu.png) | ![App](screenshots/lite-firefox-terminal.png) |
+| ![Desktop](screenshots/lite-desktop-uefi-sb.png) | ![Menu](screenshots/lite-menu.png) | ![Apps](screenshots/lite-firefox-terminal.png) |
 
-## Stato della release 0.1.0-alpha (Kiosk)
+## Status of release 0.1.0-alpha (Kiosk)
 
-Verificato in macchina virtuale (BIOS e UEFI): avvio fino all'interfaccia, motori attivi, stato
-VERDE a riposo, port scan reale rilevato con stato ROSSO, RAM totale usata ~1,05 GB. L'assistente
-AI della ISO funziona su CPU reale (25–48 s per spiegazione su 2 core). **Non ancora provato su
-hardware reale.**
+Verified in a virtual machine (BIOS and UEFI): boots to the interface, engines
+running, GREEN status at rest, a real port scan detected with RED status,
+~1.05 GB of total RAM used. The ISO's AI assistant works on a real CPU (25–48 s
+per explanation on 2 cores). **Not yet tested on real hardware.**
 
-ISO pubblicata nella release [`sentinel-v0.1.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-v0.1.0-alpha)
-(1 890 187 264 byte, SHA-256 `51368bba0ca8b010097799fdf366e1f88fb29e1c202fd044b68d192bfab41b77`, costruita da
-GitHub Actions): scaricata e riprovata in QEMU (BIOS) il 3 novembre 2026 — avvio fino all'interfaccia,
-stato VERDE a riposo, port scan dall'host rilevato con stato ROSSO. Dettagli: [`release/sentinel-verification-0.1.0-alpha.md`](../../release/sentinel-verification-0.1.0-alpha.md).
+ISO published in the
+[`sentinel-v0.1.0-alpha`](https://github.com/sciarmatissimo/cyberdistro/releases/tag/sentinel-v0.1.0-alpha)
+release (1,890,187,264 bytes, SHA-256
+`51368bba0ca8b010097799fdf366e1f88fb29e1c202fd044b68d192bfab41b77`, built by
+GitHub Actions): downloaded and re-tested in QEMU (BIOS) on 3 November 2026 —
+boots to the interface, GREEN status at rest, a port scan from the host
+detected with RED status. Details:
+[`release/sentinel-verification-0.1.0-alpha.md`](../../release/sentinel-verification-0.1.0-alpha.md).
 
-| Home in VM (UEFI) | Port scan rilevato in VM (BIOS) |
+| Home in a VM (UEFI) | Port scan detected in a VM (BIOS) |
 | --- | --- |
 | ![Home](screenshots/vm-uefi-home-verde.png) | ![Port scan](screenshots/vm-bios-portscan-rilevato.png) |
 
-Requisiti: PC x86-64 con SSSE3 (Intel Core 2 / AMD Bulldozer o successivi), 4 GB di RAM per il
-monitoraggio, 8 GB consigliati per l'assistente AI, chiavetta USB da 4 GB.
+Requirements: x86-64 PC with SSSE3 (Intel Core 2 / AMD Bulldozer or later),
+4 GB of RAM for monitoring, 8 GB recommended for the AI assistant, a 4 GB USB
+stick.
 
-## L'agente di protezione (0.3)
+## The protection agent (0.3)
 
-Un servizio separato (`sentinel-agent`, utente `sentinel`, senza privilegi) segue gli allarmi e applica
-dei *playbook* scritti a mano. Non è il modello AI a decidere: il modello serve solo a spiegare una
-proposta (pulsante «Spiegamelo (AI)», con il verificatore).
+A separate service (`sentinel-agent`, user `sentinel`, unprivileged) follows
+the alerts and applies hand-written *playbooks*. The AI model does not make
+the decisions: it is only used to explain a proposal (**"Explain it to me
+(AI)"** button, «Spiegamelo (AI)», with the verifier).
 
-| Allarme | Cosa propone l'agente |
+| Alert | What the agent proposes |
 | --- | --- |
-| Scansione, tentativi di accesso, movimento laterale, firma Suricata da un altro dispositivo | bloccare quell'indirizzo **su questo PC** per 24 ore; con gravità alta anche salvare 60 s di traffico come prova |
-| Qualcuno si spaccia per il router (ARP spoofing) | fissare su questo PC il vero indirizzo hardware del router (quello visto per primo) |
-| Beaconing o esfiltrazione **da questo PC** | bloccare il server esterno e salvare la prova |
-| Dispositivo nuovo | esame Nmap, **solo** se hai dichiarato «questa è la mia rete» |
-| Ogni allarme di gravità media o alta | raccolta automatica del contesto dai log di Zeek (connessioni, porte, ricerche DNS): è passiva |
+| Scan, login attempts, lateral movement, Suricata signature from another device | block that address **on this PC** for 24 hours; for high severity, also save 60 s of traffic as evidence |
+| Someone is impersonating the router (ARP spoofing) | pin the router's real hardware address (the first one seen) on this PC |
+| Beaconing or exfiltration **from this PC** | block the external server and save the evidence |
+| New device | Nmap examination, **only** if you have declared "this is my network" |
+| Every medium- or high-severity alert | automatic context collection from the Zeek logs (connections, ports, DNS lookups): it is passive |
 
-- **Livelli**: «Chiede» (predefinito: nessuna azione senza «Approva»), «Osserva» (solo consigli) e,
-  dalla 0.4, «Protezione automatica» (esegue da sola le azioni locali e reversibili; esami e ispezioni
-  restano da approvare).
-- **Regole fisse**: mai contro questo PC, il router o i server DNS (controllato anche da
-  `sentinel-action`); il router e gli indirizzi locali sono letti dal kernel; blocchi con scadenza;
-  ogni azione si annulla; al massimo 12 proposte l'ora; un rifiuto vale 24 ore.
-- **«Ferma l'agente»** rifiuta le proposte e annulla blocchi e router fissato.
-- Le azioni approvate passano da `pkexec sentinel-action` (`block`, `unblock`, `pin-gateway`,
-  `unpin-gateway`, `capture`); le prove vanno in `/var/lib/sentinel/evidence`.
-- Non tocca il router né gli altri dispositivi: protegge **questo PC**.
+- **Levels**: **"Ask"** («Chiede»; default: no action without **"Approve"**
+  «Approva»), **"Observe"** («Osserva»; advice only) and, since 0.4,
+  **"Automatic protection"** («Protezione automatica»; performs local,
+  reversible actions by itself; examinations and inspections still need
+  approval).
+- **Fixed rules**: never against this PC, the router or the DNS servers (also
+  enforced by `sentinel-action`); the router and local addresses are read from
+  the kernel; blocks expire; every action can be undone; at most 12 proposals
+  per hour; a rejection lasts 24 hours.
+- **"Stop the agent"** («Ferma l'agente») rejects the proposals and undoes
+  blocks and the pinned router.
+- Approved actions go through `pkexec sentinel-action` (`block`, `unblock`,
+  `pin-gateway`, `unpin-gateway`, `capture`); evidence goes to
+  `/var/lib/sentinel/evidence`.
+- It doesn't touch the router or other devices: it protects **this PC**.
 
-## Vedere e controllare l'intera rete (0.4)
+## Seeing and checking the whole network (0.4)
 
-Fino alla 0.3 Sentinel vedeva solo il traffico che arrivava a questo PC. La 0.4 aggiunge tre strumenti
-**facoltativi** e pensati per chi non è esperto, tutti nella scheda «Attività AI». Restano spenti finché
-non li accendi tu, e gli strumenti che guardano l'intera rete chiedono prima di confermare che la rete
-è tua.
+Up to 0.3, Sentinel only saw the traffic reaching this PC. 0.4 adds three
+**optional** tools designed for non-experts, all in the **"AI Activity"**
+(«Attività AI») tab. They stay off until you turn them on, and the tools that
+look at the whole network first ask you to confirm that the network is yours.
 
-- **Mappa completa della rete (2a — censimento).** Con «Questa è la mia rete» e «Mappa completa»
-  attivi, il sensore manda ogni pochi minuti una richiesta ARP a ogni indirizzo della tua sottorete
-  e annota chi risponde: così l'agente trova anche i dispositivi che non parlano mai con questo PC
-  (telecamere, stampanti, domotica) e può proporre di esaminarli con Nmap. Il censimento usa la
-  stessa presa di rete già usata dal sensore passivo (un solo servizio con privilegi di rete);
-  l'agente e l'interfaccia restano senza privilegi. Niente scansione di reti enormi: se la maschera
-  è troppo ampia il censimento si rifiuta.
+- **Full network map (2a — inventory).** With **"This is my network"**
+  («Questa è la mia rete») and **"Full network map"** («Mappa completa»)
+  enabled, every few minutes the sensor sends an ARP request to every address
+  in your subnet and notes who answers: this way the agent also finds devices
+  that never talk to this PC (cameras, printers, home automation) and can
+  propose examining them with Nmap. The inventory uses the same network socket
+  already used by the passive sensor (a single service with network
+  privileges); the agent and the interface remain unprivileged. No scanning of
+  huge networks: if the netmask is too wide, the inventory refuses to run.
 
-- **Ispeziona il traffico della rete (2b — ispezione a tempo).** Per il numero di minuti che scegli
-  (1–10), questo PC fa passare da sé il traffico degli altri dispositivi **continuando a inoltrarlo**
-  (la rete non si interrompe), così Suricata e Zeek vedono *chi parla con chi*, quanto e quali siti
-  vengono cercati — il contenuto cifrato (HTTPS) resta illeggibile. Prima di partire una finestra
-  spiega cosa fa, ricorda che va usata **solo sulla propria rete e con il consenso di chi la usa**
-  (in Italia artt. 617 e seguenti del codice penale) e richiede una spunta di conferma. L'ispezione
-  si **ferma da sola** allo scadere del tempo e rimette a posto la rete; un triplo fermo di sicurezza
-  (limite di tempo, orologio interno, segnale di arresto) e la guarigione delle cache ARP sono
-  garantiti dal programma `sentinel-inspect`, che non tocca mai questo PC, il router o i server DNS
-  e lavora solo su sottoreti private. Al termine mostra un riepilogo per dispositivo.
+- **Inspect the network traffic (2b — timed inspection).** For the number of
+  minutes you choose (1–10), this PC routes the other devices' traffic through
+  itself **while continuing to forward it** (the network isn't interrupted),
+  so Suricata and Zeek can see *who talks to whom*, how much, and which sites
+  are looked up — encrypted content (HTTPS) stays unreadable. Before starting,
+  a window explains what it does, reminds you that it must be used **only on
+  your own network and with the consent of the people using it** (in Italy,
+  articles 617 et seq. of the Criminal Code; check the laws of your country)
+  and asks you to tick a confirmation box. The inspection **stops by itself**
+  when the time runs out and puts the network back in order; a triple safety
+  stop (time limit, internal clock, stop signal) and the healing of ARP caches
+  are guaranteed by the `sentinel-inspect` program, which never touches this
+  PC, the router or the DNS servers and only works on private subnets. At the
+  end it shows a summary per device.
 
-- **Controlla questa rete — Wi-Fi e DNS (2c).** Un controllo immediato che segnala una rete Wi-Fi
-  aperta o con cifratura debole (WEP/WPA1), la presenza di due reti con lo stesso nome ma sicurezza
-  diversa (possibile «rete gemella»/evil-twin) e un DNS che risponde con un indirizzo a un nome
-  inesistente (possibile dirottamento). Tutto in parole semplici, con livello OK/Attenzione/Pericolo.
+- **Check this network — Wi-Fi and DNS (2c).** An instant check that flags an
+  open Wi-Fi network or one with weak encryption (WEP/WPA1), two networks with
+  the same name but different security (a possible "evil twin"), and a DNS
+  server that returns an address for a non-existent name (possible hijacking).
+  Everything in plain words, with an OK/Warning/Danger level.
 
-- **Protezione automatica (livello di autonomia «auto»).** Oltre a «Chiede» (predefinito) e «Osserva»,
-  l'agente può eseguire **da solo** le azioni di difesa locali e reversibili — blocco di un indirizzo
-  su questo PC, raccolta di una prova, router fissato — mentre esami e ispezioni restano sempre da
-  approvare. L'esecuzione automatica avviene nella sessione dell'utente tramite `pkexec` (azione
-  polkit dedicata, solo per percorsi fissi): il servizio di sistema dell'agente **non** riceve mai
-  sudo senza password.
+- **Automatic protection ("auto" autonomy level).** Besides "Ask" (default)
+  and "Observe", the agent can carry out local, reversible defense actions
+  **by itself** — blocking an address on this PC, collecting evidence,
+  pinning the router — while examinations and inspections always need
+  approval. Automatic execution happens in the user's session via `pkexec` (a
+  dedicated polkit action, fixed paths only): the agent's system service
+  **never** gets passwordless sudo.
 
-Queste funzioni guardano o agiscono sull'intera rete **solo quando sei tu a chiederlo**; le azioni di
-difesa continuano a toccare soltanto questo PC. Provate in macchina virtuale con attacchi reali:
-censimento della /24, protezione automatica che fissa il router, ispezione avviata e fermata con la
-rete ripristinata, controllo Wi-Fi/DNS. Dettagli:
+These functions look at or act on the whole network **only when you ask them
+to**; the defense actions still only touch this PC. Tested in a virtual
+machine with real attacks: inventory of the /24, automatic protection pinning
+the router, inspection started and stopped with the network restored,
+Wi-Fi/DNS check. Details:
 [`release/sentinel-lite-verification-0.4.0-alpha.md`](../../release/sentinel-lite-verification-0.4.0-alpha.md).
 
-## L'assistente (0.2)
+## The assistant (0.2)
 
-Il "ragionamento" sulla sicurezza è deterministico, così una risposta è sempre corretta rispetto alle
-prove; il modello AI (2 miliardi di parametri) serve a riformulare e alle domande libere, sempre con
-il verificatore.
+The security "reasoning" is deterministic, so an answer is always correct with
+respect to the evidence; the AI model (2 billion parameters) is used for
+rephrasing and for free-form questions, always with the verifier.
 
-- **Esamina questo dispositivo** (Nmap, 100 porte comuni, `-Pn`): il risultato è spiegato porta per
-  porta (cos'è, rischio alto/medio/basso, cosa fare: es. Telnet, RDP, SMB, VNC, telecamere RTSP) e
-  resta nella scheda del dispositivo.
-- Risposte immediate a: domande su un indirizzo ("chi è 192.168.1.20?"), "quanti computer/telefoni/…",
-  "cosa hanno trovato i miei esami", "qualcuno mi sta attaccando?" (le tue scansioni non contano).
-- **Piano d'azione** ("Cosa devo fare adesso?", "devo preoccuparmi?", "come proteggo la rete?"):
-  prima gli allarmi urgenti, poi le porte rischiose trovate dagli esami, i dispositivi nuovi, quelli
-  non ancora esaminati e le buone pratiche per il router.
-- Domande libere: il modello riceve il quadro della rete (questo PC, router, dispositivi con tipo e
-  produttore, allarmi con il "cosa fare", esami fatti con le porte spiegate), mai i nomi annunciati
-  dai dispositivi. Se la risposta viene scartata dal verificatore, il motivo compare sotto la chat.
-- Il sistema operativo dei dispositivi (Windows, Android…) non viene stimato: l'assistente lo dice.
+- **Examine this device** («Esamina questo dispositivo»; Nmap, 100 common
+  ports, `-Pn`): the result is explained port by port (what it is,
+  high/medium/low risk, what to do: e.g. Telnet, RDP, SMB, VNC, RTSP cameras)
+  and stays in the device's card.
+- Instant answers to: questions about an address ("who is 192.168.1.20?"),
+  "how many computers/phones/…", "what did my examinations find", "is someone
+  attacking me?" (your own scans don't count).
+- **Action plan** ("What should I do now?", "should I be worried?", "how do I
+  protect the network?"): urgent alerts first, then risky ports found by the
+  examinations, new devices, devices not yet examined, and good practices for
+  the router.
+- Free-form questions: the model receives the network picture (this PC, the
+  router, devices with type and manufacturer, alerts with "what to do",
+  completed examinations with the ports explained), never the names announced
+  by the devices. If the verifier discards an answer, the reason appears below
+  the chat.
+- The devices' operating system (Windows, Android…) is not guessed: the
+  assistant says so.
 
-## Architettura
+## Architecture
 
-| Livello | Componenti | Dove nel repository |
+| Layer | Components | Where in the repository |
 | --- | --- | --- |
-| 1. Rilevamento | Suricata 7 + regole ET Open ridotte; Zeek 9.0 core (log JSON); sensore passivo ARP/DHCP/mDNS/NDP | `editions/sentinel/rules/`, `sentinel/src/cyberdistro_sentinel/sensor.py`, `sentinel-engines` |
-| 2. Correlazione | Normalizzazione, regole deterministiche, database SQLite, stato a 4 colori | `events.py`, `rules.py`, `store.py`, `status.py`, `daemon.py` |
-| 3. Assistente | Schede scritte a mano it/en; Qwen3.5-2B Q3_K_M con llama.cpp; verificatore | `templates.py`, `assistant.py` |
-| Interfaccia | Security Center Sentinel (PySide6): sessione kiosk labwc (Kiosk) o finestra nel desktop LXQt (Lite) | `gui/app.py`, `editions/sentinel/config/`, `editions/sentinel/flavours/lite/` |
+| 1. Detection | Suricata 7 + a reduced ET Open ruleset; Zeek 9.0 core (JSON logs); passive ARP/DHCP/mDNS/NDP sensor | `editions/sentinel/rules/`, `sentinel/src/cyberdistro_sentinel/sensor.py`, `sentinel-engines` |
+| 2. Correlation | Normalization, deterministic rules, SQLite database, 4-color status | `events.py`, `rules.py`, `store.py`, `status.py`, `daemon.py` |
+| 3. Assistant | Hand-written it/en cards; Qwen3.5-2B Q3_K_M with llama.cpp; verifier | `templates.py`, `assistant.py` |
+| Interface | Sentinel Security Center (PySide6): labwc kiosk session (Kiosk) or a window on the LXQt desktop (Lite) | `gui/app.py`, `editions/sentinel/config/`, `editions/sentinel/flavours/lite/` |
 
-Regole di sicurezza del livello 3: il modello non riceve mai stringhe arrivate dalla rete (nomi
-DNS, nomi dei dispositivi, user-agent); riscrive solo fatti del livello 2; colore e urgenza non
-vengono mai dal modello; una risposta con numeri, indirizzi, azioni "già fatte" o giudizi di
-sicurezza non presenti nei fatti viene scartata e l'utente vede la scheda scritta a mano.
+Layer 3 safety rules: the model never receives strings that came from the
+network (DNS names, device names, user agents); it only rewrites layer-2
+facts; color and urgency never come from the model; an answer containing
+numbers, addresses, "already done" actions or security judgments not present
+in the facts is discarded, and the user sees the hand-written card instead.
 
-## Regole di correlazione (livello 2)
+## Correlation rules (layer 2)
 
-| Regola | Condizione | Affidabilità |
+| Rule | Condition | Confidence |
 | --- | --- | --- |
-| port_scan | ≥ 25 porte diverse di un host, senza risposta, in 60 s | confermato |
-| host_sweep | ≥ 20 host sulla stessa porta in 60 s | confermato |
-| brute_force | ≥ 10 connessioni con risposta a un servizio di login in 120 s | confermato |
-| arp_spoof | un IP già associato a una scheda risponde con un'altra (gateway: alta) | confermato (gateway) / sospetto |
-| suricata_alert | firma Suricata (gravità 1 alta, 2 media, 3 bassa) | confermato |
-| dns_nxdomain_burst | ≥ 25 domini inesistenti da un host in 5 min | sospetto |
-| dns_tunnel | ≥ 20 query con etichette ≥ 40 caratteri o TXT allo stesso dominio in 5 min | sospetto |
-| beaconing | ≥ 6 connessioni verso lo stesso host esterno con intervallo regolare (CV ≤ 0,15, ≥ 10 s) | sospetto |
-| exfiltration | ≥ 200 MB verso un host esterno in 10 min | sospetto |
-| lateral_movement | un host interno verso ≥ 5 host interni su porte di amministrazione in 10 min | sospetto |
-| new_device | dispositivo comparso dopo i primi 2 minuti («trovato dalla tua scansione» se ha risposto a un esame avviato dall'utente) | informativo |
-| own_scan (0.2) | è **questo PC** a fare una scansione: avviata dal Security Center → informativa; non avviata da Sentinel → sospetta (un programma sul PC sta esplorando la rete) | confermato |
+| port_scan | ≥ 25 different ports on one host, with no answer, within 60 s | confirmed |
+| host_sweep | ≥ 20 hosts on the same port within 60 s | confirmed |
+| brute_force | ≥ 10 answered connections to a login service within 120 s | confirmed |
+| arp_spoof | an IP already bound to one network card answers from another (gateway: high) | confirmed (gateway) / suspected |
+| suricata_alert | Suricata signature (severity 1 high, 2 medium, 3 low) | confirmed |
+| dns_nxdomain_burst | ≥ 25 non-existent domains from one host within 5 min | suspected |
+| dns_tunnel | ≥ 20 queries with labels ≥ 40 characters, or TXT queries, to the same domain within 5 min | suspected |
+| beaconing | ≥ 6 connections to the same external host at a regular interval (CV ≤ 0.15, ≥ 10 s) | suspected |
+| exfiltration | ≥ 200 MB to one external host within 10 min | suspected |
+| lateral_movement | one internal host towards ≥ 5 internal hosts on administration ports within 10 min | suspected |
+| new_device | device that appeared after the first 2 minutes ("found by your scan" if it answered an examination started by the user) | informational |
+| own_scan (0.2) | **this PC** is scanning: started from the Security Center → informational; not started by Sentinel → suspected (a program on the PC is exploring the network) | confirmed |
 
-Dalla 0.2 ogni incidente sa se l'origine o la destinazione è **questo PC** o **il router**: le schede
-lo dicono ("tra il router (192.168.1.1) e questo PC (192.168.1.35)") e i consigli si adattano (il
-router non va mai bloccato). Le firme Suricata delle categorie *Not Suspicious Traffic*, *Unknown
-Traffic* e *Generic Protocol Command Decode* sono registrate come informazioni, non allarmi. Le
-scansioni avviate dall'utente (Esamina dispositivo / Esamina la rete) sono registrate con inizio e
-fine: il traffico che provocano verso il loro bersaglio non diventa un allarme, mentre un attacco
-di un altro dispositivo nello stesso momento resta un allarme. NTP, DNS, SSDP e mDNS sono esclusi dal
-beaconing.
+Since 0.2, every incident knows whether its source or destination is **this
+PC** or **the router**: the cards say so ("between the router (192.168.1.1)
+and this PC (192.168.1.35)") and the advice adapts (the router must never be
+blocked). Suricata signatures in the *Not Suspicious Traffic*, *Unknown
+Traffic* and *Generic Protocol Command Decode* categories are recorded as
+information, not alerts. Scans started by the user (Examine device / Examine
+the network) are recorded with a start and an end: the traffic they generate
+towards their target doesn't become an alert, while an attack from another
+device at the same moment is still an alert. NTP, DNS, SSDP and mDNS are
+excluded from beaconing.
 
-Stato: **rosso** con almeno un evento confermato di gravità alta nell'ultima ora; **giallo** con
-eventi di gravità media o alta; **verde** altrimenti (non è una garanzia); **grigio** se manca la
-rete o un motore non è attivo.
+Status: **red** with at least one confirmed high-severity event in the last
+hour; **yellow** with medium- or high-severity events; **green** otherwise
+(not a guarantee); **grey** if the network is missing or an engine is not
+running.
 
-## Limiti noti (alpha)
+## Known limitations (alpha)
 
-- A riposo vede solo il traffico che arriva a questo PC: su una rete commutata non vede il traffico
-  tra altri dispositivi. Dalla 0.4, sulla **tua** rete e con il tuo consenso, puoi accendere il
-  censimento (per elencare tutti i dispositivi) e l'ispezione a tempo (per vedere *chi parla con chi*);
-  restano spenti per impostazione predefinita.
-- Il traffico cifrato si analizza solo nei metadati.
-- Le soglie sono state tarate solo su traffico sintetico: vanno verificate su reti reali (falsi positivi).
-- L'assistente su 2 core impiega 20–60 secondi per risposta e richiede almeno 2,6 GB di RAM libera
-  (misurato: il server del modello occupa 2,0–2,3 GB); su PC con 4 GB resta spento. Con un modello
-  da 2B le domande libere complesse possono essere scartate dal verificatore: per i casi comuni ci
-  sono le risposte deterministiche.
-- Persistenza cifrata: script presente (`sudo cyberdistro-make-persistence`), non ancora provato
-  su chiavetta reale in questa edizione.
-- Fino alla 0.1.0 il caricatore UEFI non era firmato: con Secure Boot attivo il PC non riconosceva
-  la chiavetta. Dalla 0.1.1 è firmato (shim + GRUB di Debian). Istruzioni per scrivere la chiavetta
-  nelle note di rilascio.
+- At rest, it only sees the traffic reaching this PC: on a switched network it
+  doesn't see traffic between other devices. Since 0.4, on **your** network
+  and with your consent, you can turn on the inventory (to list every device)
+  and the timed inspection (to see *who talks to whom*); both are off by
+  default.
+- Encrypted traffic is analyzed through its metadata only.
+- The thresholds have only been tuned on synthetic traffic: they must be
+  validated on real networks (false positives).
+- On 2 cores the assistant takes 20–60 seconds per answer and needs at least
+  2.6 GB of free RAM (measured: the model server uses 2.0–2.3 GB); on PCs with
+  4 GB it stays off. With a 2B model, complex free-form questions may be
+  discarded by the verifier: the common cases have deterministic answers.
+- Encrypted persistence: the script is present
+  (`sudo cyberdistro-make-persistence`) but has not yet been tested on a real
+  USB stick in this edition.
+- Up to 0.1.0 the UEFI loader was not signed: with Secure Boot enabled the PC
+  didn't recognize the USB stick. Since 0.1.1 it is signed (Debian's shim +
+  GRUB). Instructions for writing the USB stick are in the release notes.
 
 ## Build
 
@@ -267,21 +324,23 @@ rete o un motore non è attivo.
 docker run --rm --privileged -v "$PWD":/work -w /work/editions/sentinel debian:trixie bash -c '
   apt-get update && apt-get install -y --no-install-recommends live-build debootstrap xorriso \
     squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin python3 wget gnupg \
-    ca-certificates cmake g++ git make binutils xz-utils && ./build.sh --flavour kiosk'   # oppure --flavour lite
+    ca-certificates cmake g++ git make binutils xz-utils && ./build.sh --flavour kiosk'   # or --flavour lite
 ```
 
-Il build verifica: impronta della chiave OBS di Zeek, SHA-256 del modello (revisione Hugging Face
-fissata), commit fissato di llama.cpp, caricamento delle regole Suricata (`suricata -T`), e fallisce
-se la ISO non è sotto il limite della versione (Kiosk 2 000 000 000 byte, Lite 2 GiB). In GitHub
-Actions: workflow **Build Sentinel ISO** (solo manuale, con la scelta `kiosk` o `lite`).
+The build verifies: the fingerprint of Zeek's OBS key, the SHA-256 of the
+model (pinned Hugging Face revision), the pinned llama.cpp commit, that the
+Suricata rules load (`suricata -T`), and it fails if the ISO is not below the
+version's limit (Kiosk 2,000,000,000 bytes, Lite 2 GiB). On GitHub Actions:
+the **Build Sentinel ISO** workflow (manual only, choosing `kiosk` or `lite`).
 
-## Test
+## Tests
 
 ```bash
 cd sentinel
-PYTHONPATH=src python3 -m unittest discover -s tests -v          # correlazione, verificatore, sensore
+PYTHONPATH=src python3 -m unittest discover -s tests -v          # correlation, verifier, sensor
 QT_QPA_PLATFORM=offscreen PYTHONPATH=src python3 tests/gui_smoke.py shots/
 ```
 
-Le fixture in `sentinel/tests/fixtures/` sono gli output reali di Suricata, Zeek e del sensore sul
-pcap sintetico generato da `tests/make_synthetic_pcap.py` (sei scenari di attacco più traffico normale).
+The fixtures in `sentinel/tests/fixtures/` are the real outputs of Suricata,
+Zeek and the sensor on the synthetic pcap generated by
+`tests/make_synthetic_pcap.py` (six attack scenarios plus normal traffic).

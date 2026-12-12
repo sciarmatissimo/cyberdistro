@@ -1,47 +1,47 @@
 
-## Cosa è stato verificato (2–3 novembre 2026)
+## What was verified (2–3 November 2026)
 
-Le verifiche sotto sono state eseguite su una build locale dello **stesso commit e della stessa
-configurazione** (1 889 988 608 byte, SHA-256 `006db05bb6ad163d8580e296e60993fa3ffa0e9ba0e56ea9ecc72ab3ae7ff2fb`).
-La ISO allegata a questa release è ricostruita da GitHub Actions dallo stesso sorgente: non è
-identica byte per byte (data di build e versione giornaliera delle regole ET Open, riportata in
-`sentinel-build-info.txt`), quindi il suo SHA-256 è quello indicato in testa a queste note.
+The checks below were run on a local build of the **same commit and the same
+configuration** (1,889,988,608 bytes, SHA-256 `006db05bb6ad163d8580e296e60993fa3ffa0e9ba0e56ea9ecc72ab3ae7ff2fb`).
+The ISO attached to this release is rebuilt by GitHub Actions from the same source: it is not
+byte-for-byte identical (build date and the daily version of the ET Open rules, recorded in
+`sentinel-build-info.txt`), so its SHA-256 is the one given at the top of these notes.
 
-| Verifica | Esito | Come |
+| Check | Result | How |
 | --- | --- | --- |
-| Dimensione sotto 2 000 MB | ✅ 1 889 988 608 byte | Controllo automatico nella build |
-| Avvio BIOS legacy fino all'interfaccia | ✅ | QEMU (SeaBIOS, `-cpu max`, 6 GB), circa 10 minuti in emulazione software |
-| Avvio UEFI fino all'interfaccia | ✅ | QEMU (OVMF, `-cpu max`, 4 GB) |
-| Suricata, Zeek, sensore e sentinel-core attivi all'avvio | ✅ stato VERDE, "monitoraggio attivo" | Stessi test QEMU, `systemctl status` |
-| Port scan reale rilevato sulla ISO avviata | ✅ "Qualcuno sta esplorando le porte", confermato, gravità alta, stato ROSSO | 30 connessioni dall'host verso la VM |
-| RAM reale del sistema avviato | ✅ 1 049 MB usati in totale; Suricata + Zeek 596 MB; sentinel-core 14 MB; sensore 13 MB | `free -m`, `systemctl status` nella VM |
-| Assistente AI con il runtime e il modello della ISO | ✅ 25–48 s per spiegazione su 2 core; 2 risposte accettate e 1 scartata dal verificatore su 3 | squashfs della ISO eseguita in chroot su CPU reale |
-| Correlazione su sei scenari d'attacco sintetici | ✅ 7 regole su 7 | 28 test unitari (`sentinel/tests`) |
-| Falsi positivi su traffico LAN normale (IPv6, mDNS, DHCP, SSDP, NTP…) | ✅ 0 avvisi dopo aver disattivato SID 2030387 | `tests/make_benign_pcap.py` + Suricata |
-| Interfaccia: 7 sezioni senza errori | ✅ | Smoke test offscreen + VM |
+| Size below 2,000 MB | ✅ 1,889,988,608 bytes | Automatic check in the build |
+| Legacy BIOS boot to the interface | ✅ | QEMU (SeaBIOS, `-cpu max`, 6 GB), about 10 minutes in software emulation |
+| UEFI boot to the interface | ✅ | QEMU (OVMF, `-cpu max`, 4 GB) |
+| Suricata, Zeek, sensor and sentinel-core running at boot | ✅ GREEN status, "monitoring active" | Same QEMU tests, `systemctl status` |
+| Real port scan detected on the booted ISO | ✅ "Someone is probing the ports", confirmed, high severity, RED status | 30 connections from the host to the VM |
+| Real RAM of the booted system | ✅ 1,049 MB used in total; Suricata + Zeek 596 MB; sentinel-core 14 MB; sensor 13 MB | `free -m`, `systemctl status` in the VM |
+| AI assistant with the ISO's runtime and model | ✅ 25–48 s per explanation on 2 cores; 2 answers accepted and 1 discarded by the verifier out of 3 | The ISO's squashfs run in a chroot on a real CPU |
+| Correlation on six synthetic attack scenarios | ✅ 7 rules out of 7 | 28 unit tests (`sentinel/tests`) |
+| False positives on normal LAN traffic (IPv6, mDNS, DHCP, SSDP, NTP…) | ✅ 0 alerts after disabling SID 2030387 | `tests/make_benign_pcap.py` + Suricata |
+| Interface: 7 sections with no errors | ✅ | Offscreen smoke test + VM |
 
-## Problemi trovati dai test e già corretti in questa ISO
-- La regola ET 2030387 (Ripple20, CVE-2020-11899) scattava sul normale traffico IPv6 multicast e
-  rendeva lo stato ROSSO senza alcun attacco: disattivata.
-- Su una CPU virtuale senza SSSE3 (QEMU `qemu64`) Suricata non partiva e lo stato restava
-  GRIGIO. Con una CPU completa funziona. Requisito: CPU x86-64 con SSSE3 (Intel Core 2 o
-  successivi, AMD Bulldozer o successivi).
-- Il menu di avvio restava fermo: ora parte da solo dopo 5 secondi.
+## Problems found by testing and already fixed in this ISO
+- ET rule 2030387 (Ripple20, CVE-2020-11899) fired on normal IPv6 multicast traffic and turned the
+  status RED with no attack at all: disabled.
+- On a virtual CPU without SSSE3 (QEMU `qemu64`) Suricata didn't start and the status stayed
+  GREY. With a full CPU it works. Requirement: an x86-64 CPU with SSSE3 (Intel Core 2 or
+  later, AMD Bulldozer or later).
+- The boot menu used to wait forever: it now starts automatically after 5 seconds.
 
-## Non ancora verificato
-- **Hardware reale** (solo macchine virtuali), Wi-Fi reale, chiavetta USB fisica.
-- Assistente AI dentro la VM: in emulazione software va in timeout (480 s) e l'interfaccia mostra
-  correttamente la scheda scritta a mano; su CPU reale funziona (vedi tabella).
-- Installazione di Tor e Tor Browser dalla sezione Privacy (richiede rete reale): i comandi sono
-  scritti ma non eseguiti end-to-end.
-- Persistenza cifrata su questa edizione, azioni di blocco nftables in un sistema avviato,
-  esportazione del report su chiavetta.
-- Soglie di correlazione su reti reali (falsi positivi oltre a quelli sopra).
+## Not yet verified
+- **Real hardware** (virtual machines only), real Wi-Fi, a physical USB stick.
+- AI assistant inside the VM: in software emulation it times out (480 s) and the interface
+  correctly shows the hand-written card; on a real CPU it works (see table).
+- Installing Tor and Tor Browser from the Privacy section (requires a real network): the commands
+  are written but have not been run end-to-end.
+- Encrypted persistence on this edition, nftables block actions on a booted system,
+  exporting the report to a USB stick.
+- Correlation thresholds on real networks (false positives beyond those above).
 
-## Limiti noti
-- Vede solo il traffico che arriva a questo PC: su reti commutate non vede il traffico tra altri dispositivi.
-- L'assistente spesso ripete la scheda invece di semplificarla; quando aggiunge fatti non presenti
-  nelle prove, il verificatore scarta la risposta (nei test circa metà delle risposte).
-- Nel firmware incluso restano piccoli file per schede di rete da server (es. Chelsio `cxgb4`) che
-  fanno parte del pacchetto `firmware-misc-nonfree`; i pacchetti di firmware da datacenter sono esclusi.
-- `firmware-ipw2x00` (Wi-Fi Intel del 2003) escluso: richiede l'accettazione interattiva di una licenza.
+## Known limitations
+- It only sees the traffic reaching this PC: on switched networks it doesn't see traffic between other devices.
+- The assistant often repeats the card instead of simplifying it; when it adds facts that aren't
+  in the evidence, the verifier discards the answer (about half of the answers in testing).
+- The included firmware still contains small files for server network cards (e.g. Chelsio `cxgb4`)
+  that are part of the `firmware-misc-nonfree` package; datacenter firmware packages are excluded.
+- `firmware-ipw2x00` (Intel Wi-Fi from 2003) excluded: it requires interactive acceptance of a license.

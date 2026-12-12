@@ -1,30 +1,31 @@
 
-## Cosa cambia rispetto alla 0.1.0
+## What changes compared to 0.1.0
 
-**Correzione: la chiavetta non veniva riconosciuta all'avvio sui PC con Secure Boot attivo**
-(la grande maggioranza dei PC con Windows 10/11). Il caricatore UEFI della 0.1.0 non era firmato e
-il firmware lo rifiutava ("Access Denied", "No bootable option or device was found").
+**Fix: the USB stick was not recognized at boot on PCs with Secure Boot enabled**
+(the vast majority of PCs running Windows 10/11). The 0.1.0 UEFI loader was not signed and
+the firmware rejected it ("Access Denied", "No bootable option or device was found").
 
-- Avvio UEFI tramite la catena firmata di Debian: `bootx64.efi` = shim firmato da Microsoft
-  (UEFI CA 2011), `grubx64.efi` = GRUB firmato da Debian, kernel firmato da Debian.
-- In avvio BIOS il menu di GRUB ora si vede (prima mancava il font `unicode.pf2` e compariva un errore).
-- La build fallisce automaticamente se nella ISO mancano lo shim, il GRUB firmato o il font.
-- Contenuto e funzioni del sistema invariati rispetto alla 0.1.0.
+- UEFI boot through Debian's signed chain: `bootx64.efi` = shim signed by Microsoft
+  (UEFI CA 2011), `grubx64.efi` = GRUB signed by Debian, kernel signed by Debian.
+- When booting in BIOS mode, the GRUB menu is now visible (the `unicode.pf2` font used to be
+  missing and an error appeared).
+- The build fails automatically if the shim, the signed GRUB or the font are missing from the ISO.
+- System content and features unchanged compared to 0.1.0.
 
-## Verifica (7 novembre 2026)
+## Verification (7 November 2026)
 
-ISO avviata **come chiavetta USB** (dispositivo `usb-storage` in QEMU), non come CD:
+ISO booted **as a USB stick** (`usb-storage` device in QEMU), not as a CD:
 
-| Modalità | 0.1.0 | 0.1.1 |
+| Mode | 0.1.0 | 0.1.1 |
 | --- | --- | --- |
-| UEFI con Secure Boot (chiavi Microsoft) | ❌ rifiutata: "Access Denied" | ✅ menu GRUB, interfaccia, stato VERDE |
-| UEFI senza Secure Boot | ✅ | ✅ |
-| BIOS legacy | ⚠️ si avvia, menu invisibile ed errore font | ✅ menu visibile, interfaccia |
+| UEFI with Secure Boot (Microsoft keys) | ❌ rejected: "Access Denied" | ✅ GRUB menu, interface, GREEN status |
+| UEFI without Secure Boot | ✅ | ✅ |
+| Legacy BIOS | ⚠️ boots, menu invisible and font error | ✅ menu visible, interface |
 
-Le prove della 0.1.0 su motori, rilevamento del port scan e assistente AI restano valide: il sistema
-installato nella ISO è lo stesso.
+The 0.1.0 tests of the engines, port-scan detection and AI assistant remain valid: the system
+installed in the ISO is the same.
 
-## Non ancora verificato
-- Hardware reale e chiavetta fisica (solo macchine virtuali).
-- PC che hanno disattivato i certificati Microsoft di terze parti ("Microsoft UEFI CA") nel firmware:
-  lì serve abilitarli o disattivare Secure Boot.
+## Not yet verified
+- Real hardware and a physical USB stick (virtual machines only).
+- PCs that have disabled Microsoft's third-party certificates ("Microsoft UEFI CA") in the
+  firmware: there you need to enable them or disable Secure Boot.

@@ -1,40 +1,42 @@
-# Desktop — esperienza macOS-inspired (senza asset Apple)
+# Desktop — a macOS-inspired experience (without Apple assets)
 
-Obiettivo: eleganza, coerenza e semplicità ispirate a macOS, ottenute
-**configurando KDE Plasma**, non riscrivendo un DE. Nessun logo, icona, font o
-asset proprietario Apple.
+Goal: macOS-inspired elegance, consistency and simplicity, achieved by
+**configuring KDE Plasma** rather than rewriting a desktop environment. No
+Apple logos, icons, fonts or other proprietary assets.
 
-## Scelte
-- **KDE Plasma** (Wayland, fallback X11): altamente tematizzabile, mantenuto,
-  HiDPI/scaling e accessibilità solidi, due temi (chiaro/scuro) nativi.
-- **Pannello superiore**: stato di sistema (rete, privacy, batteria, notifiche) +
-  global menu. **Dock inferiore**: app preferite e finestre aperte.
-- **Launcher centrale / ricerca universale**: KRunner (app, file, guide, azioni).
-- **Icone/font liberi**: Papirus (icone), Inter/Noto (font). Nessun font senza
-  licenza.
-- **Animazioni** leggere (compositor), disattivabili sul profilo *Basic*.
+## Choices
+- **KDE Plasma** (Wayland, with X11 fallback): highly themeable, actively
+  maintained, solid HiDPI/scaling and accessibility, two native themes
+  (light/dark).
+- **Top panel**: system status (network, privacy, battery, notifications) +
+  global menu. **Bottom dock**: favorite apps and open windows.
+- **Central launcher / universal search**: KRunner (apps, files, guides, actions).
+- **Free icons/fonts**: Papirus (icons), Inter/Noto (fonts). No unlicensed fonts.
+- **Light animations** (compositor), which can be turned off in the *Basic*
+  profile.
 
-## Dove vivono le configurazioni
-Le configurazioni di Plasma, SDDM e tema sono applicate nell'immagine tramite:
-- pacchetti: `build/config/package-lists/00-system.list.chroot`
-- file di skel/sistema: `build/config/includes.chroot/` (es. `/etc/skel` per i
-  default del profilo utente `analyst`)
-- **look-and-feel `org.cyberdistro.desktop`** (`desktop/look-and-feel/`): layout
-  dei pannelli (`contents/layouts/org.kde.plasma.desktop-layout.js`) e default di
-  tema/icone (`contents/defaults`). È selezionato per tutti gli utenti da
-  `/etc/xdg/kdeglobals` (`LookAndFeelPackage=`), così plasmashell lo applica al
-  primo avvio. Barra inferiore: menu → Impostazioni di sistema → **Security
-  Center** → File → Terminale → Tor Browser. L'hook `0250-desktop-layout`
-  verifica che ogni launcher esista.
+## Where the configuration lives
+The Plasma, SDDM and theme configuration is applied to the image through:
+- packages: `build/config/package-lists/00-system.list.chroot`
+- skel/system files: `build/config/includes.chroot/` (e.g. `/etc/skel` for the
+  defaults of the `analyst` user profile)
+- the **`org.cyberdistro.desktop` look-and-feel** (`desktop/look-and-feel/`):
+  panel layout (`contents/layouts/org.kde.plasma.desktop-layout.js`) and
+  theme/icon defaults (`contents/defaults`). It is selected for all users via
+  `/etc/xdg/kdeglobals` (`LookAndFeelPackage=`), so plasmashell applies it at
+  first startup. Bottom bar: menu → System Settings → **Security Center** →
+  Files → Terminal → Tor Browser. The `0250-desktop-layout` hook checks that
+  every launcher exists.
 
-## Accessibilità
-- Lettore schermo **Orca**, scaling, contrasto elevato (temi Plasma), scorciatoie.
-- Obiettivo: le operazioni comuni completabili senza terminale.
+## Accessibility
+- **Orca** screen reader, scaling, high contrast (Plasma themes), shortcuts.
+- Goal: common operations can be completed without a terminal.
 
-## Localizzazione
-- Interfaccia **it/en** complete (vedi `security-center/.../i18n/`); architettura
-  pronta per altre lingue (file YAML per lingua).
+## Localization
+- Complete **it/en** interface (see `security-center/.../i18n/`); the
+  architecture is ready for more languages (one YAML file per language).
 
-## Stato
-Configurato (package-list, includes, look-and-feel). **Non avviato** in questo
-ambiente (nessun display): la resa del layout va verificata su VM/hardware.
+## Status
+Configured (package lists, includes, look-and-feel). **Not started** in this
+environment (no display): the layout rendering must be verified on a VM or
+real hardware.

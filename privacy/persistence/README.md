@@ -1,49 +1,53 @@
-# Persistenza cifrata (LUKS2)
+# Encrypted persistence (LUKS2)
 
-## Cosa fa
-Crea una partizione **cifrata** sulla chiavetta per conservare `/home`, le
-configurazioni e i dati degli strumenti tra un avvio e l'altro. È **opzionale**:
-senza di essa, ogni sessione è temporanea (modalità live).
+## What it does
+Creates an **encrypted** partition on the USB stick to keep `/home`,
+configuration and tool data between boots. It is **optional**: without it,
+every session is temporary (live mode).
 
-- **Non distruttiva**: crea una nuova partizione nello spazio libero della
-  chiavetta; la partizione live non viene modificata.
-- **Mai sul disco interno**: gli script operano solo sul dispositivo USB indicato.
-- **Cifratura**: LUKS2 con passphrase. Senza passphrase i dati non sono leggibili.
+- **Non-destructive**: it creates a new partition in the stick's free space;
+  the live partition is not modified.
+- **Never on the internal disk**: the scripts only operate on the USB device
+  you specify.
+- **Encryption**: LUKS2 with a passphrase. Without the passphrase the data
+  cannot be read.
 
-## Creare la persistenza
+## Create the persistence partition
 ```bash
-sudo ./make-persistence.sh /dev/sdX          # nuova partizione nello spazio libero
-# oppure usare una partizione già esistente:
+sudo ./make-persistence.sh /dev/sdX          # new partition in the free space
+# or use an existing partition:
 sudo ./make-persistence.sh --partition /dev/sdX3
 ```
-Lo script mostra il dispositivo e richiede di digitare `CONFERMO`.
+The script shows the device and asks you to type `CONFERMO` (Italian for
+"I confirm") to proceed.
 
-## Sbloccare / verificare
-Al boot, scegli la voce **persistence** e inserisci la passphrase. Per verificare
-manualmente da terminale:
+## Unlock / verify
+At boot, choose the **persistence** entry and enter the passphrase. To verify
+manually from a terminal:
 ```bash
 sudo cryptsetup open /dev/sdX3 cyberdistro_persistence
 sudo mount /dev/mapper/cyberdistro_persistence /mnt
 ls /mnt
 ```
 
-## Backup della passphrase e dell'header LUKS
-- **Passphrase**: annotala in un gestore di password o su carta in luogo sicuro.
-  Se la perdi, i dati **non** sono recuperabili (è lo scopo della cifratura).
-- **Header LUKS** (consigliato): un header danneggiato rende i dati illeggibili
-  anche con la passphrase giusta. Fai un backup dell'header:
+## Backing up the passphrase and the LUKS header
+- **Passphrase**: write it down in a password manager or on paper in a safe
+  place. If you lose it, the data **cannot** be recovered (that's the whole
+  point of encryption).
+- **LUKS header** (recommended): a damaged header makes the data unreadable
+  even with the right passphrase. Back up the header:
   ```bash
   sudo cryptsetup luksHeaderBackup /dev/sdX3 --header-backup-file luks-header.img
   ```
-  Conserva `luks-header.img` offline e in sicurezza. Ripristino:
+  Keep `luks-header.img` offline and safe. To restore it:
   ```bash
   sudo cryptsetup luksHeaderRestore /dev/sdX3 --header-backup-file luks-header.img
   ```
 
-## Limiti dichiarati
-- La persistenza protegge i dati **a riposo** sulla chiavetta. Non protegge
-  mentre il volume è sbloccato e montato.
-- La cancellazione sicura/forense dei dati da flash **non è garantibile** a causa
-  del wear-leveling dei controller NAND. Non promettiamo wipe forense.
-- La RAM, i firmware e i dispositivi esterni possono conservare tracce fuori dal
-  nostro controllo.
+## Stated limits
+- Persistence protects data **at rest** on the stick. It does not protect it
+  while the volume is unlocked and mounted.
+- Secure/forensic erasure of data from flash memory **cannot be guaranteed**
+  because of the wear-leveling performed by NAND controllers. We don't promise
+  a forensic wipe.
+- RAM, firmware and external devices can retain traces outside our control.

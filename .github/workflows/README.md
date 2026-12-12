@@ -1,55 +1,55 @@
-# GitHub Actions — workflow
+# GitHub Actions — workflows
 
-Due workflow, validati con `actionlint` (nessun problema).
+Two workflows, validated with `actionlint` (no issues found).
 
-## `ci.yml` — CI veloce
-**Quando:** ogni push su `main`/`master`, ogni PR, o manualmente.
-**Cosa fa:** esegue `tests/run-all.sh` (22 test del Security Center, `shellcheck`,
-sintassi kill-switch `nft -c`, generazione SBOM) e carica `tests/results/` +
-SBOM come artifact. **Non** builda la ISO. Dura pochi minuti.
+## `ci.yml` — fast CI
+**When:** every push to `main`/`master`, every PR, or manually.
+**What it does:** runs `tests/run-all.sh` (22 Security Center tests, `shellcheck`,
+kill-switch syntax check with `nft -c`, SBOM generation) and uploads
+`tests/results/` + the SBOM as artifacts. It does **not** build the ISO. It
+takes a few minutes.
 
-## `build-iso.yml` — build della ISO
-**Quando:**
-- **manuale** (`workflow_dispatch`) con opzioni:
-  - `full_build` (default `true`): build completa. Se `false`, valida solo la
-    configurazione `live-build` (`lb config`), rapido.
-  - `tbb_version`: versione di Tor Browser da includere.
-- **push di un tag `v*`**: build completa + creazione di una **Release**
-  (prerelease) con checksum, SBOM e note.
+## `build-iso.yml` — ISO build
+**When:**
+- **manually** (`workflow_dispatch`) with these options:
+  - `full_build` (default `true`): full build. If `false`, it only validates the
+    `live-build` configuration (`lb config`), which is fast.
+  - `tbb_version`: the Tor Browser version to include.
+- **on push of a `v*` tag**: full build + creation of a **Release**
+  (pre-release) with checksums, SBOM and notes.
 
-**Come funziona:** la build gira in un container **Debian trixie privilegiato**
-(`docker run --privileged`), perché `live-build` richiede root e chroot/mount/loop.
-Passi: libera spazio sul runner → cache dei pacchetti `live-build` → `build.sh`
-nel container → SBOM + SHA-256 + manifest + note (`release/make-release.sh`) →
-upload artifact `cyberdistro-iso`.
+**How it works:** the build runs in a **privileged Debian trixie container**
+(`docker run --privileged`), because `live-build` needs root and
+chroot/mount/loop. Steps: free up space on the runner → cache the `live-build`
+packages → `build.sh` in the container → SBOM + SHA-256 + manifest + notes
+(`release/make-release.sh`) → upload the `cyberdistro-iso` artifact.
 
-### Requisiti e limiti (dichiarati)
-- **Durata:** decine di minuti. `timeout-minutes: 120`.
-- **Disco:** la ISO con questi strumenti può essere grande. Il workflow libera
-  ~25 GB sul runner hosted; per immagini molto grandi può servire un **runner
-  self-hosted o più capiente**. Se la build fallisce con "no space left",
-  è questo il motivo.
-- **Rete:** servono `deb.debian.org`, `http.kali.org`, `dist.torproject.org`.
-- **Release asset > 2 GiB:** GitHub limita gli asset di Release a 2 GiB. Se la
-  ISO supera il limite, resta disponibile come **artifact** del workflow e la
-  Release riceve solo checksum + SBOM + note, con avviso esplicito.
-- **Secure Boot:** la ISO alpha non è firmata (vedi `docs/architecture/03-status.md`).
+### Requirements and limits (stated up front)
+- **Duration:** tens of minutes. `timeout-minutes: 120`.
+- **Disk:** an ISO with these tools can be large. The workflow frees ~25 GB on
+  the hosted runner; very large images may need a **self-hosted or larger
+  runner**. If the build fails with "no space left", this is why.
+- **Network:** requires `deb.debian.org`, `http.kali.org`, `dist.torproject.org`.
+- **Release assets > 2 GiB:** GitHub limits Release assets to 2 GiB. If the ISO
+  exceeds that limit, it remains available as a workflow **artifact** and the
+  Release receives only the checksums + SBOM + notes, with an explicit warning.
+- **Secure Boot:** the alpha ISO is not signed (see `docs/architecture/03-status.md`).
 
-### Uso rapido
+### Quick usage
 ```text
-# Build manuale completa:
+# Full manual build:
 Actions → "Build ISO" → Run workflow → full_build = true
 
-# Solo validazione config (veloce):
+# Configuration validation only (fast):
 Actions → "Build ISO" → Run workflow → full_build = false
 
-# Release automatica:
+# Automatic release:
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-### Nota di sicurezza (supply chain)
-Usiamo solo action ufficiali (`actions/checkout`, `actions/cache`,
-`actions/upload-artifact`) e `gh` preinstallato per le Release — nessuna action
-di terze parti. Per irrigidire ulteriormente, si possono **pinnare le action al
-commit SHA** invece del tag `@v4`. I permessi del token sono minimi
-(`contents: read` in CI, `contents: write` solo per creare Release).
+### Security note (supply chain)
+We only use official actions (`actions/checkout`, `actions/cache`,
+`actions/upload-artifact`) and the preinstalled `gh` for Releases — no
+third-party actions. To harden things further, the actions can be **pinned to
+a commit SHA** instead of the `@v4` tag. Token permissions are minimal
+(`contents: read` in CI, `contents: write` only to create Releases).

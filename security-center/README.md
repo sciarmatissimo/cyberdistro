@@ -1,42 +1,42 @@
 # Security Center
 
-Front-end guidato e *safe-by-default* per gli strumenti di sicurezza di
-CyberDistro. Architettura a due livelli:
+A guided, *safe-by-default* front end for CyberDistro's security tools.
+Two-layer architecture:
 
-- **`core/`** — motore headless, nessuna dipendenza GUI. Catalogo strumenti,
-  rilevamento capacità, gating autorizzazioni, esecuzione comandi, parsing,
-  gestione progetti e report. Usabile da CLI e testabile.
-- **`gui/`** — interfaccia PySide6 (solo presentazione; chiama il core).
+- **`core/`** — headless engine with no GUI dependencies. Tool catalog,
+  capability detection, authorization gating, command execution, parsing,
+  project and report management. Usable from the CLI and testable.
+- **`gui/`** — PySide6 interface (presentation only; it calls the core).
 
-## Uso da CLI (headless, funziona senza GUI)
+## CLI usage (headless, works without the GUI)
 
 ```bash
-cyberdistro-sc doctor                 # stato sistema + capacità strumenti
-cyberdistro-sc catalog                # elenca gli strumenti per categoria
-cyberdistro-sc explain nmap-inventory # spiega cosa fa, quando usarlo, permessi
-cyberdistro-sc project new "Audit ACME" --owner "ACME SpA" --scope 192.168.50.0/24
-cyberdistro-sc run nmap-inventory --project "Audit ACME" --target 192.168.50.0/24
-cyberdistro-sc report "Audit ACME" --format json
+cyberdistro-sc doctor                 # system status + tool capabilities
+cyberdistro-sc catalog                # list tools by category
+cyberdistro-sc explain nmap-inventory # explain what it does, when to use it, permissions
+cyberdistro-sc project new "ACME Audit" --owner "ACME Inc." --scope 192.168.50.0/24
+cyberdistro-sc run nmap-inventory --project "ACME Audit" --target 192.168.50.0/24
+cyberdistro-sc report "ACME Audit" --format json
 ```
 
-Ogni operazione attiva richiede un **progetto** con **proprietario** e **ambito
-autorizzato** dichiarati, e una conferma esplicita prima di azioni invasive.
-Questo registra l'intenzione dichiarata dell'operatore; **non** è
-un'autorizzazione legale (vedi NOTICE).
+Every active operation requires a **project** with a declared **owner** and
+**authorized scope**, plus an explicit confirmation before any intrusive
+action. This records the operator's declared intent; it is **not** a legal
+authorization (see NOTICE).
 
-## Tre modalità
+## Three modes
 
-| Modalità | Cosa cambia |
+| Mode | What changes |
 |---|---|
-| Beginner | Procedure guidate, default sicuri, spiegazioni, nessun comando Linux richiesto |
-| Professional | Parametri esposti, workflow, export report |
-| Expert | Tutti i parametri, terminale, comando sottostante mostrato e riproducibile |
+| Beginner | Guided procedures, safe defaults, explanations, no Linux commands required |
+| Professional | Exposed parameters, workflows, report export |
+| Expert | All parameters, terminal, underlying command shown and reproducible |
 
-Il cambio di modalità **non** altera silenziosamente risultati o configurazioni.
+Switching modes does **not** silently change results or configurations.
 
-## Test
+## Tests
 
 ```bash
 cd security-center && python3 -m unittest discover -s tests -v
 ```
-(oppure la suite di repo in `../tests/`)
+(or the repository-wide suite in `../tests/`)

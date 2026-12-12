@@ -1,56 +1,61 @@
+> The Sentinel interface is currently in Italian: button names are translated here, with the
+> original Italian label in parentheses where useful.
 
-## Cosa c'è di nuovo: l'agente di protezione (fase 1)
+## What's new: the protection agent (phase 1)
 
-- **Agente Sentinel** (servizio `sentinel-agent`, senza privilegi): segue gli allarmi e prepara le
-  azioni di difesa con regole scritte a mano. Il modello AI non decide e non esegue nulla: spiega le
-  proposte, con il verificatore.
-- **Scheda «Attività AI»** nel Security Center:
-  - **Da approvare**: ogni proposta con perché, cosa succede se approvi e contesto raccolto, con
-    i pulsanti Approva, Rifiuta e Spiegamelo (AI);
-  - **Azioni attive**: per esempio blocchi con il tempo rimanente e il pulsante Annulla l'azione;
-  - **Cronologia** di tutto quello che l'agente ha notato e fatto;
-  - livello di autonomia, «Ferma l'agente» e un contatore nella barra laterale e in Home.
-- **Livelli**: **Chiede** (predefinito) e **Osserva**.
-- **Azioni**:
-  - blocco di un attaccante su questo PC per 24 ore;
-  - router fissato contro l'ARP spoofing;
-  - 60 secondi di traffico salvati come prova;
-  - esame Nmap dei dispositivi nuovi, solo su una rete dichiarata tua;
-  - contesto raccolto automaticamente dai log.
-- **Sicurezza**:
-  - mai contro questo PC, il router o i DNS;
-  - scadenze, annullamento, al massimo 12 proposte l'ora;
-  - «Ferma l'agente» annulla tutto.
-- Le domande di conferma del Security Center hanno pulsanti in italiano («Sì» / «No»).
+- **Sentinel agent** (`sentinel-agent` service, unprivileged): it follows the alerts and prepares
+  defense actions using hand-written rules. The AI model doesn't decide or execute anything: it
+  explains the proposals, with the verifier.
+- **"AI Activity" tab** («Attività AI») in the Security Center:
+  - **To approve**: each proposal with the reason, what happens if you approve and the collected
+    context, with the buttons Approve («Approva»), Reject («Rifiuta») and Explain it to me (AI)
+    («Spiegamelo (AI)»);
+  - **Active actions**: for example blocks with the remaining time and an Undo action button;
+  - **History** of everything the agent noticed and did;
+  - autonomy level, **"Stop the agent"** («Ferma l'agente») and a counter in the sidebar and on
+    the Home page.
+- **Levels**: **Ask** («Chiede», default) and **Observe** («Osserva»).
+- **Actions**:
+  - blocking an attacker on this PC for 24 hours;
+  - pinning the router against ARP spoofing;
+  - saving 60 seconds of traffic as evidence;
+  - Nmap examination of new devices, only on a network you've declared as yours;
+  - context collected automatically from the logs.
+- **Safety**:
+  - never against this PC, the router or the DNS servers;
+  - expiry times, undo, at most 12 proposals per hour;
+  - "Stop the agent" undoes everything.
+- The Security Center's confirmation questions have buttons in Italian («Sì» = Yes / «No»).
 
-## Verifica (8 novembre 2026)
+## Verification (8 November 2026)
 
-Laboratorio: ISO avviata in QEMU su una rete virtuale con un router (DHCP/DNS) e un **attaccante
-con una propria scheda di rete**. I clic sono stati fatti nel Security Center vero, nella sessione
-LXQt, quindi le azioni sono passate da `pkexec`.
+Lab: ISO booted in QEMU on a virtual network with a router (DHCP/DNS) and an **attacker with its
+own network card**. The clicks were made in the real Security Center, in the LXQt session, so the
+actions went through `pkexec`.
 
-| Prova | Risultato |
+| Test | Result |
 | --- | --- |
-| Port scan di 300 porte dall'attaccante | allarme ROSSO; l'agente raccoglie il contesto e propone **blocco 24 h** e **prova** |
-| Clic su «Approva» del blocco | regola `nftables` attiva (scade dopo 24 h); le porte di questo PC risultano *filtered* per l'attaccante |
-| ARP spoofing del router (risposte false con un'altra scheda) | allarme ROSSO; proposta di **fissare il router** sulla scheda vera |
-| Clic su «Approva» del router fissato | voce ARP `PERMANENT` sulla scheda vera; un nuovo spoofing non la cambia più |
-| Clic su «Approva» della prova | file pcap da 10 KB in `/var/lib/sentinel/evidence` |
-| «Ferma l'agente» → «Sì» | proposte rifiutate, blocco tolto (porta di nuovo raggiungibile), router di nuovo appreso normalmente |
+| 300-port scan from the attacker | RED alert; the agent collects the context and proposes a **24 h block** and **evidence** |
+| Clicking "Approve" on the block | `nftables` rule active (expires after 24 h); this PC's ports show as *filtered* to the attacker |
+| ARP spoofing of the router (fake replies from another card) | RED alert; proposal to **pin the router** to the real card |
+| Clicking "Approve" on pinning the router | `PERMANENT` ARP entry on the real card; a new spoofing attempt no longer changes it |
+| Clicking "Approve" on the evidence | 10 KB pcap file in `/var/lib/sentinel/evidence` |
+| "Stop the agent" → "Yes" | proposals rejected, block removed (port reachable again), router learned normally again |
 
-Prove automatiche: 58 test, di cui 16 sull'agente (playbook, indirizzi protetti, livelli, doppioni,
-limite orario, esecuzione, annullamento, scadenza, nessun nome di rete al modello).
+Automated tests: 58 tests, 16 of them on the agent (playbooks, protected addresses, levels,
+duplicates, hourly limit, execution, undo, expiry, no network names passed to the model).
 
-Difetto trovato nel laboratorio e corretto: se la scheda del router aveva anche un altro indirizzo,
-l'agente poteva scambiarlo per il router. Ora il router e gli indirizzi di questo PC vengono letti dal
+Defect found in the lab and fixed: if the router's network card also had another address, the
+agent could mistake it for the router. The router and this PC's addresses are now read from the
 kernel.
 
-ISO pubblicata (GitHub Actions, 2 056 103 936 byte): scaricata dalla release, SHA-256 verificato,
-avviata come chiavetta USB con Secure Boot fino al desktop e riprovata nel laboratorio: blocco
-approvato (porta *filtered*), router fissato (`PERMANENT`, resiste a un nuovo spoofing), «Ferma
-l'agente» → «Sì» (blocco e router fissato annullati, porta di nuovo raggiungibile).
+Published ISO (GitHub Actions, 2,056,103,936 bytes): downloaded from the release, SHA-256
+verified, booted as a USB stick with Secure Boot to the desktop and re-tested in the lab:
+approved block (port *filtered*), router pinned (`PERMANENT`, resists a new spoofing attempt),
+"Stop the agent" → "Yes" (block and pinned router undone, port reachable again).
 
-## Non ancora verificato
-- Hardware reale (il laboratorio è virtuale).
-- «Spiegamelo (AI)» nel laboratorio (la macchina virtuale non aveva RAM libera sufficiente per il modello).
-- Esame Nmap proposto dall'agente su una rete dichiarata propria (provato nei test automatici).
+## Not yet verified
+- Real hardware (the lab is virtual).
+- "Explain it to me (AI)" in the lab (the virtual machine didn't have enough free RAM for the model).
+- An Nmap examination proposed by the agent on a network declared as your own (covered by the
+  automated tests).

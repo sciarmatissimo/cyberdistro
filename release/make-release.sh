@@ -7,15 +7,15 @@ ROOT="$(cd "$HERE/.." && pwd)"
 VERSION="$(cat "$ROOT/VERSION")"
 ISO="$ROOT/iso/CyberDistro-PC-x86_64.iso"
 
-[ -f "$ISO" ] || { echo "ISO non trovata: $ISO — esegui prima build/build.sh" >&2; exit 1; }
+[ -f "$ISO" ] || { echo "ISO not found: $ISO — run build/build.sh first" >&2; exit 1; }
 
-echo "[release] calcolo SHA-256"
+echo "[release] computing SHA-256"
 ( cd "$ROOT/iso" && sha256sum "$(basename "$ISO")" | tee "$(basename "$ISO").sha256" )
 
 SIZE=$(stat -c%s "$ISO")
 HASH=$(awk '{print $1}' "$ISO.sha256")
 
-echo "[release] genero manifest"
+echo "[release] generating manifest"
 cat > "$HERE/manifest-${VERSION}.json" <<EOF
 {
   "name": "CyberDistro",
@@ -32,27 +32,27 @@ cat > "$HERE/manifest-${VERSION}.json" <<EOF
 }
 EOF
 
-echo "[release] genero note di rilascio"
+echo "[release] generating release notes"
 cat > "$HERE/RELEASE-NOTES-${VERSION}.md" <<EOF
 # CyberDistro ${VERSION} — Release notes
 
 **SHA-256:** \`${HASH}\`
-**Dimensione:** ${SIZE} byte
+**Size:** ${SIZE} bytes
 
-## Verifica integrità
+## Integrity check
 \`\`\`bash
 cd iso
 sha256sum -c CyberDistro-PC-x86_64.iso.sha256
 \`\`\`
-Confronta l'hash con quello pubblicato qui sopra e, quando disponibile, con la
-firma GPG del progetto.
+Compare the hash with the one published above and, when available, with the
+project's GPG signature.
 
-## Stato
-Release **ALPHA**. Vedi \`docs/architecture/03-status.md\` per funzionalità
-verificate, non verificate e limitazioni note. Secure Boot non firmato.
+## Status
+**ALPHA** release. See \`docs/architecture/03-status.md\` for verified and
+unverified features and known limitations. Secure Boot: not signed.
 EOF
 
-echo "[release] fatto:"
+echo "[release] done:"
 echo "  $HERE/manifest-${VERSION}.json"
 echo "  $HERE/RELEASE-NOTES-${VERSION}.md"
 echo "  $ISO.sha256"

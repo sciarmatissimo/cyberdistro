@@ -1,47 +1,50 @@
-# Aggiornamento, manutenzione e gestione delle vulnerabilità
+# Updates, maintenance and vulnerability management
 
-## Principi
-- **Repository verificati** e **pacchetti firmati** (APT + chiavi Debian/Kali).
-- **Integrità dei download** verificata (hash/firma).
-- **Distinzione** tra aggiornamenti del *sistema base* (Debian) e degli
-  *strumenti* (Kali), coerente con l'APT pinning (Debian 990, Kali 100).
-- **Ripristino**: possibilità di tornare a una configurazione funzionante.
+## Principles
+- **Verified repositories** and **signed packages** (APT + Debian/Kali keys).
+- Download **integrity** is verified (hash/signature).
+- A clear **distinction** between updates to the *base system* (Debian) and to
+  the *tools* (Kali), consistent with the APT pinning (Debian 990, Kali 100).
+- **Recovery**: the ability to go back to a working configuration.
 
-## Flusso di aggiornamento
-1. **Sistema base (Debian)**: aggiornamenti di sicurezza Debian; priorità alta.
+## Update flow
+1. **Base system (Debian)**: Debian security updates; high priority.
    ```bash
-   sudo apt update && sudo apt upgrade        # resta su Debian stable grazie al pinning
+   sudo apt update && sudo apt upgrade        # stays on Debian stable thanks to pinning
    ```
-2. **Strumenti (Kali)**: espliciti, mai in massa.
+2. **Tools (Kali)**: explicit, never in bulk.
    ```bash
-   sudo apt install -t kali-rolling <tool>    # aggiorna solo lo strumento richiesto
+   sudo apt install -t kali-rolling <tool>    # updates only the requested tool
    ```
-3. **Componenti esterni**: Tor Browser (verifica GPG, hook/aggiornatore),
-   Volatility (pip pinned). Mai aggiornare durante un'attività critica.
+3. **External components**: Tor Browser (GPG verification, hook/updater),
+   Volatility (pinned pip). Never update during critical work.
 
-## Regole di sicurezza operativa
-- **Non** aggiornare strumenti durante un **test forense** o un'attività critica
-  (riproducibilità). Congela le versioni per la durata dell'indagine.
-- **Non** eseguire aggiornamenti distruttivi della **persistenza** senza backup
-  (header LUKS + dati) e conferma.
-- Aggiornamenti applicati a **sessioni live** valgono solo per quella sessione
-  (RAM): per renderli permanenti serve la persistenza.
+## Operational security rules
+- Do **not** update tools during a **forensic examination** or other critical
+  work (reproducibility). Freeze versions for the duration of the
+  investigation.
+- Do **not** run destructive updates on the **persistence** partition without
+  a backup (LUKS header + data) and confirmation.
+- Updates applied to **live sessions** only last for that session (RAM): to
+  make them permanent you need persistence.
 
-## Gestione delle vulnerabilità
-- **SBOM** (`sbom/cyberdistro.cdx.json`) come base per lo scanning.
-- In CI (roadmap): scansione dell'SBOM con un database CVE (es. OSV/Grype) a ogni
-  release; blocco della release su vulnerabilità critiche senza mitigazione.
-- **Avvisi**: il Security Center mostra avvisi di sicurezza critici nella
-  Panoramica (roadmap: feed firmato).
+## Vulnerability management
+- The **SBOM** (`sbom/cyberdistro.cdx.json`) is the basis for scanning.
+- In CI (roadmap): scan the SBOM against a CVE database (e.g. OSV/Grype) on
+  every release; block the release on critical vulnerabilities with no
+  mitigation.
+- **Advisories**: the Security Center shows critical security advisories in
+  the Overview (roadmap: signed feed).
 
-## Versionamento e rilascio
-- Versione in `VERSION` (SemVer + tag `-alpha/-beta`).
-- `release/make-release.sh` produce SHA-256, manifest e note.
-- Changelog per release in `release/RELEASE-NOTES-<versione>.md`.
-- Processo di build **riproducibile** (`build/`), documentato e auditabile.
+## Versioning and release
+- Version in `VERSION` (SemVer + `-alpha/-beta` tags).
+- `release/make-release.sh` produces SHA-256 checksums, the manifest and the
+  notes.
+- Per-release changelog in `release/RELEASE-NOTES-<version>.md`.
+- **Reproducible** build process (`build/`), documented and auditable.
 
-## Ripristino / rollback
-- Conserva l'ultima ISO funzionante e il relativo manifest.
-- Per la persistenza: backup periodico di `/home` e `/etc/cyberdistro` +
-  backup dell'header LUKS (vedi `privacy/persistence/README.md`).
-- Incompatibilità note documentate nelle note di rilascio.
+## Recovery / rollback
+- Keep the last working ISO and its manifest.
+- For persistence: periodic backup of `/home` and `/etc/cyberdistro` + a
+  backup of the LUKS header (see `privacy/persistence/README.md`).
+- Known incompatibilities are documented in the release notes.
