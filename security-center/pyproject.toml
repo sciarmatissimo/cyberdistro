@@ -26,4 +26,4 @@ cyberdistro-sc = "cyberdistro_sc.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cyberdistro_sc = ["i18n/*.yaml", "data/*.yaml"]
+cyberdistro_sc = ["i18n/*.yaml", "data/*.yaml", "data/rag/*.jsonl", "data/tables/*.json"]

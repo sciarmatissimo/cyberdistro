@@ -124,5 +124,34 @@ class TestServerStart(unittest.TestCase):
         self.assertIsNone(url)
 
 
+class TestEmbed(unittest.TestCase):
+    def setUp(self):
+        self._saved = (lm.MODEL_DIR, lm.EMBED_RUNTIME, lm.EMBED_MODEL)
+        self.d = tempfile.TemporaryDirectory()
+        p = Path(self.d.name)
+        (p / "minilm-embed.gguf").write_bytes(b"x")
+        rt = p / "llama-embedding"
+        rt.write_text("#!/bin/sh\n")
+        rt.chmod(rt.stat().st_mode | stat.S_IEXEC)
+        lm.MODEL_DIR, lm.EMBED_RUNTIME, lm.EMBED_MODEL = p, rt, ""
+
+    def tearDown(self):
+        lm.MODEL_DIR, lm.EMBED_RUNTIME, lm.EMBED_MODEL = self._saved
+        self.d.cleanup()
+
+    def test_embed_available_and_parse(self):
+        self.assertTrue(lm.embed_available())
+        out = '{"data":[{"embedding":[0.1,0.2,0.3]}]}'
+        v = lm.embed("hello", runner=lambda m, t, to: out)
+        self.assertEqual(v, [0.1, 0.2, 0.3])
+
+    def test_embed_none_on_bad_output(self):
+        self.assertIsNone(lm.embed("hello", runner=lambda m, t, to: "not json"))
+
+    def test_embed_none_when_absent(self):
+        lm.EMBED_RUNTIME = Path("/nonexistent/llama-embedding")
+        self.assertIsNone(lm.embed("hello", runner=lambda m, t, to: "{}"))
+
+
 if __name__ == "__main__":
     unittest.main()

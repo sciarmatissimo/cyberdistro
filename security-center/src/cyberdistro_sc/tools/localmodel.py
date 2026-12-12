@@ -20,6 +20,7 @@ Design notes:
 
 from __future__ import annotations
 
+import json
 import os
 import socket
 import subprocess
@@ -32,6 +33,14 @@ from pathlib import Path
 # artifacts. Overridable via environment for power users / drop-in models.
 MODEL_DIR = Path(os.environ.get("CYBERDISTRO_AI_MODEL_DIR", "/opt/cyberdistro/models"))
 RUNTIME = Path(os.environ.get("CYBERDISTRO_AI_LLAMA", "/opt/cyberdistro/llama/llama-server"))
+
+# Mini-embedder for grounded retrieval (RAG). A one-shot `llama-embedding` run
+# (no persistent server) embeds a query so it can be matched against the
+# build-time corpus vectors. Both are optional: absent → the assistant uses
+# lexical retrieval instead.
+EMBED_RUNTIME = Path(os.environ.get("CYBERDISTRO_AI_EMBED_BIN",
+                                    "/opt/cyberdistro/llama/llama-embedding"))
+EMBED_MODEL = os.environ.get("CYBERDISTRO_AI_EMBED_MODEL", "")  # explicit path, else auto
 
 # A small instruct model (~0.5–1 B, 4-bit) runs comfortably in well under a
 # gigabyte of RAM; keep a conservative floor so we never push a live USB session
@@ -54,7 +63,11 @@ def model_path() -> Path | None:
         files = sorted(MODEL_DIR.glob("*.gguf"))
     except OSError:
         return None
-    return files[0] if files else None
+    # Never serve an embedding model as the chat model (they can share the dir).
+    gen = [p for p in files
+           if not any(tag in p.name.lower()
+                      for tag in ("embed", "minilm", "bge", "-e5", "gte"))]
+    return gen[0] if gen else (files[0] if files else None)
 
 
 def runtime_path() -> Path | None:
@@ -192,3 +205,50 @@ def server() -> LocalServer:
 def ensure_running(**kw) -> str | None:
     """Convenience: start (or reuse) the shared server, return its URL or None."""
     return _SERVER.start(**kw)
+
+
+# ------------------------------------------------------------- embeddings
+def embed_model_path() -> Path | None:
+    """The GGUF embedding model, or None. Explicit env wins; else the first
+    ``*.gguf`` under the model dir whose name marks it as an embedder."""
+    if EMBED_MODEL:
+        p = Path(EMBED_MODEL)
+        return p if p.is_file() else None
+    try:
+        cands = sorted(MODEL_DIR.glob("*.gguf"))
+    except OSError:
+        return None
+    for p in cands:
+        if any(tag in p.name.lower() for tag in ("embed", "minilm", "bge", "e5", "gte")):
+            return p
+    return None
+
+
+def embed_available() -> bool:
+    return embed_model_path() is not None and os.access(EMBED_RUNTIME, os.X_OK)
+
+
+def _run_embed(model: Path, text: str, timeout: float) -> str:
+    return subprocess.run(
+        [str(EMBED_RUNTIME), "-m", str(model), "-p", text,
+         "--embd-output-format", "json", "--embd-normalize", "2",
+         "-c", "512", "--no-warmup"],
+        capture_output=True, text=True, timeout=timeout,
+        env={**os.environ, "LD_LIBRARY_PATH": str(EMBED_RUNTIME.parent)}).stdout
+
+
+def embed(text: str, *, runner=_run_embed, timeout: float = 30.0) -> list[float] | None:
+    """Embed one short text via a one-shot llama-embedding run. Returns the
+    vector, or None when no embedder is bundled or anything goes wrong. Never
+    raises. ``runner`` is injectable for tests."""
+    text = (text or "").strip()
+    if not text or not embed_available():
+        return None
+    model = embed_model_path()
+    try:
+        out = runner(model, text, timeout)
+        data = json.loads(out)
+        vec = data["data"][0]["embedding"]
+        return [float(x) for x in vec] if vec else None
+    except Exception:
+        return None

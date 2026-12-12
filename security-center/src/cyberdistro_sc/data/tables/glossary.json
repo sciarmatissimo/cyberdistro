@@ -1,0 +1,22 @@
+{
+"ip address": "A numeric address that identifies a device on a network (e.g. 192.168.1.10).",
+"mac address": "A hardware address burned into a network card; its first half often identifies the vendor.",
+"dns": "The 'phone book' of the internet: it turns domain names into IP addresses.",
+"sni": "Server Name Indication — the site name sent in the clear during a TLS handshake, visible to a passive observer.",
+"tls": "Transport Layer Security — the encryption behind HTTPS that protects contents in transit.",
+"https": "HTTP over TLS: encrypted web traffic; contents are not readable to an observer.",
+"vpn": "Virtual Private Network — an encrypted tunnel that hides your traffic from the local network.",
+"tor": "A network that routes your traffic through several relays to hide your IP address.",
+"c2": "Command and Control — the server a compromised machine contacts to receive instructions.",
+"payload": "The part of an attack (or packet) that carries the actual action or data.",
+"exploit": "Code that abuses a vulnerability to make software do something it should not.",
+"cve": "Common Vulnerabilities and Exposures — a public identifier for a specific known vulnerability.",
+"cwe": "Common Weakness Enumeration — a category of software weakness (e.g. CWE-79 cross-site scripting).",
+"bridge": "Two network cards joined so traffic passes through transparently, with no IP address.",
+"promiscuous mode": "A network card setting that captures all passing traffic, not only its own.",
+"kill-switch": "A firewall rule that blocks all traffic if the privacy tunnel (Tor/VPN) drops, preventing leaks.",
+"persistence": "Keeping files and settings across reboots; in CyberDistro it is encrypted with LUKS2.",
+"luks": "Linux Unified Key Setup — full-disk/volume encryption used for CyberDistro's persistence.",
+"hash": "A fixed-length fingerprint of data; identical data gives the same hash, used to verify integrity.",
+"osint": "Open-Source Intelligence — gathering information from publicly available sources."
+}

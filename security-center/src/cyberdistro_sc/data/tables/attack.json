@@ -1,0 +1,21 @@
+{
+"TA0001": "Initial Access — how an attacker first gets into a network (e.g. phishing, exposed service).",
+"TA0002": "Execution — running malicious code on a system.",
+"TA0003": "Persistence — keeping access across reboots and logins.",
+"TA0004": "Privilege Escalation — gaining higher permissions.",
+"TA0005": "Defense Evasion — avoiding detection.",
+"TA0006": "Credential Access — stealing passwords and keys.",
+"TA0007": "Discovery — learning about the system and network.",
+"TA0008": "Lateral Movement — spreading to other systems.",
+"TA0009": "Collection — gathering data of interest.",
+"TA0010": "Exfiltration — stealing data out of the network.",
+"TA0011": "Command and Control (C2) — a compromised host talking to the attacker's server.",
+"TA0040": "Impact — destroying, encrypting (ransomware) or disrupting systems.",
+"T1046": "Network Service Scanning — scanning for open ports/services (reconnaissance).",
+"T1071": "Application Layer Protocol — C2 hidden inside normal protocols like HTTPS/DNS.",
+"T1110": "Brute Force — trying many passwords to log in.",
+"T1566": "Phishing — tricking a user into opening a malicious link or file.",
+"T1059": "Command and Scripting Interpreter — abusing shells/PowerShell to run commands.",
+"T1048": "Exfiltration Over Alternative Protocol — stealing data over DNS/ICMP/etc.",
+"T1021": "Remote Services — moving between hosts via RDP/SSH/SMB."
+}

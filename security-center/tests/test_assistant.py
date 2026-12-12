@@ -32,6 +32,17 @@ class TestOfflineKB(unittest.TestCase):
         a = ai.offline_answer("chi c'è sulla rete?", context="192.168.1.5 → example.com")
         self.assertIn("example.com", a)
 
+    def test_en_grounded_forensics(self):
+        i18n.set_default_lang("en")
+        a = ai.offline_answer("how do I recover deleted files from a disk?")
+        self.assertIn("basic mode", a.lower())
+        self.assertTrue("recover" in a.lower() or "copy" in a.lower())
+
+    def test_en_grounded_port_fact(self):
+        i18n.set_default_lang("en")
+        a = ai.offline_answer("what is port 3389?")
+        self.assertIn("3389", a)
+
 
 class TestModelPlumbing(unittest.TestCase):
     def test_build_payload_openai_and_ollama(self):

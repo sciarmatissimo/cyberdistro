@@ -22,7 +22,7 @@ import re
 import urllib.request
 
 from ..i18n import default_lang
-from . import localmodel
+from . import localmodel, rag
 
 # Candidate local endpoints, tried in order. Override with CYBERDISTRO_AI_URL
 # (an OpenAI-compatible /v1/chat/completions URL) + CYBERDISTRO_AI_MODEL.
@@ -49,6 +49,17 @@ SYSTEM_PROMPT = {
            "transparent bridge observing traffic passively: encrypted (HTTPS) "
            "contents are not readable; you mainly see addresses, site names and "
            "metadata."),
+}
+
+# Appended when grounding material is available: keep the model honest and
+# anchored to the retrieved facts instead of inventing.
+GROUNDING_RULE = {
+    "it": (" Usa le NOTE DI RIFERIMENTO qui sotto come fonte: se congruenti con "
+           "la domanda, basa la risposta su quelle; se la risposta non è nelle "
+           "note, dillo chiaramente invece di inventare."),
+    "en": (" Use the REFERENCE NOTES below as your source: when relevant, base "
+           "your answer on them; if the answer is not in the notes, say so "
+           "clearly instead of inventing."),
 }
 
 
@@ -90,21 +101,26 @@ def available(prober=_probe) -> tuple[bool, str, str]:
 
 
 # ----------------------------------------------------------- request build
-def build_messages(question: str, context: str = "") -> list[dict]:
-    sys = SYSTEM_PROMPT.get(default_lang(), SYSTEM_PROMPT["it"])
+def build_messages(question: str, context: str = "", grounding: dict | None = None) -> list[dict]:
+    lang = default_lang()
+    sys = SYSTEM_PROMPT.get(lang, SYSTEM_PROMPT["it"])
+    if grounding is None:
+        grounding = rag.ground(question, context)
+    ref = rag.reference_text(grounding)
+    if ref:
+        sys = sys + GROUNDING_RULE.get(lang, GROUNDING_RULE["en"])
     msgs = [{"role": "system", "content": sys}]
-    if context.strip():
-        tag = ("Contesto osservato adesso:" if default_lang() == "it"
-               else "Context observed right now:")
-        msgs.append({"role": "system", "content": f"{tag}\n{context.strip()}"})
+    if ref:
+        tag = ("NOTE DI RIFERIMENTO:" if lang == "it" else "REFERENCE NOTES:")
+        msgs.append({"role": "system", "content": f"{tag}\n{ref}"})
     msgs.append({"role": "user", "content": question.strip()})
     return msgs
 
 
 def build_payload(kind: str, question: str, context: str = "",
-                  model: str | None = None) -> dict:
+                  model: str | None = None, grounding: dict | None = None) -> dict:
     model = model or os.environ.get("CYBERDISTRO_AI_MODEL", "local")
-    messages = build_messages(question, context)
+    messages = build_messages(question, context, grounding)
     if kind == "ollama":
         return {"model": model, "messages": messages, "stream": False,
                 "options": {"temperature": 0.2}}
@@ -134,8 +150,8 @@ def parse_response(kind: str, resp: dict) -> str:
 
 
 def ask_model(question: str, context: str, kind: str, url: str,
-              transport=_http_post) -> str:
-    payload = build_payload(kind, question, context)
+              transport=_http_post, grounding: dict | None = None) -> str:
+    payload = build_payload(kind, question, context, grounding=grounding)
     resp = transport(url, payload)
     return parse_response(kind, resp)
 
@@ -268,7 +284,43 @@ _FAQ = [
 ]
 
 
-def offline_answer(question: str, context: str = "") -> str:
+def _basic_note() -> str:
+    return ("\n\n(Assistente in modalità base: nessun modello AI locale attivo. "
+            "Con un modello locale avviato rispondo anche a domande libere.)"
+            if default_lang() == "it" else
+            "\n\n(Assistant in basic mode: no local AI model running — answers come "
+            "from the built-in knowledge base. With a local model started I also "
+            "phrase free-form answers.)")
+
+
+def _offline_en(question: str, context: str = "", grounding: dict | None = None) -> str:
+    """Grounded answer from the RAG corpus + deterministic tables, no model."""
+    g = grounding or rag.ground(question, context)
+    parts: list[str] = []
+    chunks = g.get("chunks") or []
+    facts = g.get("facts") or []
+    if chunks:
+        parts.append(chunks[0]["text"])
+        if len(chunks) > 1 and chunks[1].get("score", 0) >= 0.45:
+            parts.append(chunks[1]["text"])
+    if facts:
+        parts.append(" ".join(facts[:4]))
+    if not chunks and not facts:
+        parts.append(
+            "I can explain, from a built-in knowledge base: getting started, who "
+            "is on your network (Explore), the Network Monitor and transparent "
+            "bridge, why HTTPS contents aren't readable, ports and scanning, "
+            "reading a capture, anonymous browsing with Tor, forensics and file "
+            "recovery, reverse engineering, persistence, the keyboard, and "
+            "authorized use. Try asking about one of these.")
+    if g.get("context"):
+        parts.append("About what you are observing now — " + summarize_context(g["context"]))
+    return "\n\n".join(parts) + _basic_note()
+
+
+def offline_answer(question: str, context: str = "", grounding: dict | None = None) -> str:
+    if default_lang() == "en":
+        return _offline_en(question, context, grounding)
     it = default_lang() != "en"
     q = (question or "").lower()
     hits = []
@@ -329,15 +381,25 @@ def status(prober=_probe) -> tuple[str, str]:
 
 # --------------------------------------------------------------- top level
 def answer(question: str, context: str = "", *, prober=_probe,
-           transport=_http_post, starter=localmodel.ensure_running) -> tuple[str, bool]:
+           transport=_http_post, starter=localmodel.ensure_running,
+           embedder=localmodel.embed) -> tuple[str, bool]:
     """Answer a question. Returns (text, used_model).
 
-    Order of preference: (1) a local model server already reachable; (2) a
-    bundled/local model started on demand; (3) the offline knowledge base.
-    Never raises on a model/network error — it degrades to offline.
+    Always grounds on the local corpus + deterministic tables first (RAG), then:
+    (1) a local model server already reachable phrases the answer from that
+    grounding; (2) otherwise a bundled model is started on demand; (3) otherwise
+    the grounded knowledge base answers directly. Never raises — it degrades.
     """
     if not (question or "").strip():
         return (offline_answer("", context), False)
+
+    # Grounding (deterministic facts + retrieved corpus + live context). The
+    # embedder adds semantic recall when a bundled mini-embedder is present;
+    # it is inert (returns None) otherwise, leaving lexical retrieval.
+    try:
+        g = rag.ground(question, context, embedder=embedder)
+    except Exception:
+        g = {"facts": [], "chunks": [], "context": (context or "").strip()}
 
     # (1) a server already listening on a known/overridden endpoint
     ok, kind, url = available(prober)
@@ -353,9 +415,9 @@ def answer(question: str, context: str = "", *, prober=_probe,
 
     if ok:
         try:
-            text = ask_model(question, context, kind, url, transport=transport)
+            text = ask_model(question, context, kind, url, transport=transport, grounding=g)
             if text:
                 return (text, True)
         except Exception:
             pass
-    return (offline_answer(question, context), False)
+    return (offline_answer(question, context, grounding=g), False)

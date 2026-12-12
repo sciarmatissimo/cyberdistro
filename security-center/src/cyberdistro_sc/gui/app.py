@@ -915,10 +915,47 @@ def build_app(argv=None):  # pragma: no cover - requires Qt
 
         def _beginner(self, lay):
             lay.addWidget(h1(L("Benvenuto in CyberDistro", "Welcome to CyberDistro")))
-            lay.addWidget(muted(L("Scegli cosa vuoi fare. Niente comandi: ogni passo è guidato "
-                                  "e ti viene spiegato.",
-                                  "Choose what you want to do. No commands: every step is guided "
-                                  "and explained.")))
+            lay.addWidget(muted(L("Scegli cosa vuoi fare o chiedi all'assistente. Niente comandi: "
+                                  "ogni passo è guidato e ti viene spiegato.",
+                                  "Choose what you want to do, or ask the assistant. No commands: "
+                                  "every step is guided and explained.")))
+
+            # Assistant front-and-centre: a beginner can just type a question.
+            state, _ = ai.status()
+            if state == "model":
+                astatus = L("Assistente AI: modello locale attivo",
+                            "AI assistant: local model active")
+            elif state == "ready":
+                astatus = L("Assistente AI: pronto (si avvia alla prima domanda)",
+                            "AI assistant: ready (starts on your first question)")
+            else:
+                astatus = L("Assistente AI: risponde dalla sua base di conoscenza locale",
+                            "AI assistant: answers from its local knowledge base")
+            ac, acl = card(L("💬 Chiedi all'assistente", "💬 Ask the assistant"))
+            acl.addWidget(muted(astatus + L(
+                " · tutto in locale, nessun dato lascia il PC.",
+                " · everything is local, no data leaves the PC.")))
+            abox = AssistantBox(self.win, compact=True)
+            abox.inp.setPlaceholderText(L(
+                "Scrivi una domanda… es. «come recupero file cancellati?»",
+                "Type a question… e.g. “how do I recover deleted files?”"))
+            acl.addWidget(abox)
+            quick = QtWidgets.QHBoxLayout()
+            quick.addWidget(muted(L("Prova:", "Try:")))
+            for qit, qen in [("Cos'è il bridge trasparente?", "What is the transparent bridge?"),
+                             ("Perché non vedo i contenuti HTTPS?", "Why can't I see HTTPS contents?"),
+                             ("Come navigo in modo anonimo?", "How do I browse anonymously?")]:
+                b = QtWidgets.QPushButton(L(qit, qen))
+                b.setCursor(QtCore.Qt.PointingHandCursor)
+                b.setStyleSheet("QPushButton { border: 1px solid palette(midlight); border-radius: 12px;"
+                                " padding: 4px 10px; color: palette(text); }"
+                                "QPushButton:hover { background: palette(alternate-base); }")
+                b.clicked.connect(lambda _=False, w=abox, t=L(qit, qen): (w.inp.setText(t), w.ask()))
+                quick.addWidget(b)
+            quick.addStretch(1)
+            acl.addLayout(quick)
+            lay.addWidget(ac)
+
             chips = QtWidgets.QHBoxLayout()
             nets = ex.local_networks()
             st = ps.status()
@@ -1150,20 +1187,23 @@ def build_app(argv=None):  # pragma: no cover - requires Qt
             lay.addWidget(h1(L("Assistente AI", "AI assistant")))
             lay.addWidget(muted(L(
                 "Fai una domanda sulla sicurezza, sul Monitor di rete, sulla privacy o su "
-                "come usare CyberDistro. Tutto resta sul tuo computer: nessun account, "
-                "nessun dato inviato online.",
+                "come usare CyberDistro. Le risposte sono fondate su una base di conoscenza "
+                "locale (RAG): niente invenzioni. Tutto resta sul tuo computer: nessun "
+                "account, nessun dato inviato online.",
                 "Ask a question about security, the Network Monitor, privacy or how to use "
-                "CyberDistro. Everything stays on your computer: no account, no data sent "
-                "online.")))
+                "CyberDistro. Answers are grounded in a local knowledge base (RAG): no "
+                "making things up. Everything stays on your computer: no account, no data "
+                "sent online.")))
             state, _ = ai.status()
             if state == "model":
-                lay.addWidget(chip(L("Modello AI locale attivo", "Local AI model active"), True))
+                lay.addWidget(chip(L("Modello AI locale attivo + base di conoscenza",
+                                     "Local AI model active + knowledge base"), True))
             elif state == "ready":
                 lay.addWidget(chip(L("Modello AI locale pronto (si avvia alla prima domanda)",
                                      "Local AI model ready (starts on your first question)"), True))
             else:
-                lay.addWidget(chip(L("Nessun modello locale: risposte di base",
-                                     "No local model: basic answers"), False))
+                lay.addWidget(chip(L("Risposte dalla base di conoscenza locale",
+                                     "Answers from the local knowledge base"), True))
             lay.addWidget(AssistantBox(win), 1)
 
     class CliBackedPage(QtWidgets.QWidget):
@@ -1395,7 +1435,7 @@ def build_app(argv=None):  # pragma: no cover - requires Qt
             for key, _ in PAGE_DEFS:
                 self.stack.addWidget(self.pages[key])
             self._rebuild_nav()
-            self.go("explore" if self.mode is Mode.BEGINNER else "dashboard")
+            self.go("dashboard")
 
         def _rebuild_nav(self):
             self.nav.blockSignals(True); self.nav.clear()
